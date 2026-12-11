@@ -142,7 +142,6 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 
 <div id="app"><div class="scr"><div class="logo"><h1>Blurred</h1><p>Loading…</p></div></div></div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -168,6 +167,7 @@ const SIZES=[["Small","fits in your hand"],["Medium","you could carry it"],["Lar
 const COLORS=["#E63946","#1D7DF2","#2BA84A","#FF7A00","#8E44EC","#FF4FA0","#10A9A4","#8B5A2B","#0B3C8C","#555555"];
 const PREFIX="blurred-party-game-v1-";
 const LOCAL=new URLSearchParams(location.search).has("local");
+const EMU=new URLSearchParams(location.search).has("emu"); // testing only
 const VOTE_MS=30000, MIN_PLAYERS=3, MAX_PLAYERS=10;
 const app=document.getElementById("app");
 
@@ -185,13 +185,13 @@ let holding=false, net=null, lastH="", joinTimer=null, confettiDone=false;
 let lastCode="", lastName="", showQR=false;
 
 /* QR code: scanning opens the game with the code already filled in */
-function joinLink(code){return location.origin+location.pathname+"?join="+code+(LOCAL?"&local":"")}
+function joinLink(code){return location.origin+location.pathname+"?join="+code+(LOCAL?"&local":"")+(EMU?"&emu":"")}
 function qrSvg(text){
   if(!window.qrcode)return"";
   try{const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return""}
 }
 {const j=(new URLSearchParams(location.search).get("join")||"").toUpperCase().replace(/[^A-Z]/g,"");
- if(j.length===4){lastCode=j;view="join";try{history.replaceState(null,"",location.pathname+(LOCAL?"?local":""))}catch(e){}}}
+ if(j.length===4){lastCode=j;view="join";try{history.replaceState(null,"",location.pathname+(LOCAL?"?local":EMU?"?emu":""))}catch(e){}}}
 
 /* ---------- sound + phone extras ---------- */
 let AC=null;
@@ -211,24 +211,65 @@ let wake=null;
 async function keepAwake(){try{if(!wake&&navigator.wakeLock&&document.visibilityState==="visible"){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>wake=null)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(view==="game")keepAwake()});
 
-/* ---------- networking ---------- */
-function hostNet(code,onReady,onFail,onData,onLeave){
+/* ---------- networking: everything goes through Firebase (same project as Rally Park) ---------- */
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyA7Ux8kaDHqUl7lqWY_Rn7xkuBP9eEo7EA",
+  authDomain: "rally-park.firebaseapp.com",
+  databaseURL: "https://rally-park-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rally-park",
+  storageBucket: "rally-park.firebasestorage.app",
+  messagingSenderId: "22215651805",
+  appId: "1:22215651805:web:0cad73ad73ae64e20d0634",
+};
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const ROOMS="blurred/rooms/";
+let fbP=null;
+function getFb(){
+  return fbP||=(async()=>{
+    const {initializeApp}=await import(FB+"firebase-app.js");
+    const F=await import(FB+"firebase-database.js");
+    const A=await import(FB+"firebase-auth.js");
+    const app=initializeApp(FIREBASE_CONFIG,"blurred");
+    const auth=A.getAuth(app),db=F.getDatabase(app);
+    if(EMU){F.connectDatabaseEmulator(db,"localhost",9000);A.connectAuthEmulator(auth,"http://localhost:9099",{disableWarnings:true})}
+    await A.setPersistence(auth,A.browserSessionPersistence); // each tab is its own player
+    await auth.authStateReady();
+    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
+    return{F,db,uid:user.uid};
+  })().catch(e=>{fbP=null;throw e});
+}
+function watchConnection(F,db,onBack){ // runs onBack when the internet drops and comes back
+  let was=null;
+  return F.onValue(F.ref(db,".info/connected"),s=>{const now=s.val()===true;if(now&&was===false)onBack();was=now});
+}
+function hostNet(code,onReady,onFail,onData,onLeave,onBack){
   if(LOCAL){ // test mode: tabs in one browser
     const ch=new BroadcastChannel("blurred-"+code);
     ch.onmessage=e=>{const m=e.data;if(m.to!=="host")return;m.leave?onLeave(m.from):onData(m.from,m.data)};
     setTimeout(onReady,0);
     return{send(pid,d){ch.postMessage({to:pid,data:d})},close(){ch.close()}};
   }
-  const peer=new Peer(PREFIX+code),conns={};let ready=false;
-  peer.on("open",()=>{ready=true;onReady()});
-  peer.on("error",e=>{if(!ready)onFail(e.type)});
-  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
-  peer.on("connection",c=>{
-    c.on("data",d=>{conns[c.peer]=c;onData(c.peer,d)});
-    c.on("close",()=>{if(conns[c.peer]===c){delete conns[c.peer];onLeave(c.peer)}});
-    c.on("error",()=>{});
-  });
-  return{send(pid,d){const c=conns[pid];if(c&&c.open)c.send(d)},close(){try{peer.destroy()}catch(e){}}};
+  let api={send(){},close(){}},closed=false;
+  (async()=>{
+    const{F,db,uid}=await getFb();
+    const room=F.ref(db,ROOMS+code),hostRef=F.child(room,"host");
+    try{await F.set(hostRef,uid)}catch(e){return onFail("taken")}   // someone else already has this code
+    await F.onDisconnect(room).remove();                             // host leaves = game is cleaned up
+    const out={};let t=null;
+    const flush=()=>{t=null;const u={...out};for(const k in out)delete out[k];F.update(room,u).catch(e=>console.warn("send",e))};
+    const seen={};
+    const got=s=>{let m;try{m=JSON.parse(s.val())}catch(e){return}
+      if(!m||typeof m!=="object"||seen[s.key]===m.k)return;seen[s.key]=m.k;
+      m.t==="leave"?onLeave(s.key):onData(s.key,m)};
+    const offs=[F.onChildAdded(F.child(room,"in"),got),F.onChildChanged(F.child(room,"in"),got),
+      watchConnection(F,db,async()=>{if(closed)return;try{await F.set(hostRef,uid);await F.onDisconnect(room).remove();onBack()}catch(e){console.warn(e)}})];
+    api={
+      send(pid,d){out["out/"+pid]=JSON.stringify(d);if(!t)t=setTimeout(flush,0)},
+      close(){closed=true;offs.forEach(f=>f());F.onDisconnect(room).cancel();F.remove(room).catch(()=>{})}
+    };
+    onReady();
+  })().catch(e=>{console.warn(e);if(!closed)onFail("net")});
+  return{send:(p,d)=>api.send(p,d),close:()=>{closed=true;api.close()}};
 }
 function clientNet(code,onOpen,onData,onClose,onFail){
   if(LOCAL){
@@ -238,16 +279,30 @@ function clientNet(code,onOpen,onData,onClose,onFail){
     setTimeout(onOpen,0);
     return{send(d){ch.postMessage({to:"host",from:id,data:d})},close(){ch.postMessage({to:"host",from:id,leave:1});ch.close()}};
   }
-  const peer=new Peer();let conn=null,opened=false,closed=false;
-  peer.on("open",()=>{
-    conn=peer.connect(PREFIX+code,{reliable:true});
-    conn.on("open",()=>{opened=true;onOpen()});
-    conn.on("data",onData);
-    conn.on("close",()=>{if(!closed)onClose()});
-    conn.on("error",()=>{});
-  });
-  peer.on("error",e=>{if(!opened)onFail(e.type==="peer-unavailable"?"No game found with that code.":"Couldn't connect. Check your internet and try again.")});
-  return{send(d){if(conn&&conn.open)conn.send(d)},close(){closed=true;try{peer.destroy()}catch(e){}}};
+  let api={send(){},close(){}},closed=false,k=0;
+  (async()=>{
+    const{F,db,uid}=await getFb();
+    const room=F.ref(db,ROOMS+code);
+    if(!(await F.get(F.child(room,"host"))).exists())return onFail("No game found with that code.");
+    const me=F.child(room,"in/"+uid);
+    const send=d=>F.set(me,JSON.stringify({...d,k:++k})).catch(e=>console.warn("send",e));
+    const armLeave=()=>F.onDisconnect(me).set(JSON.stringify({t:"leave",k:1e9+Date.now()}));
+    await armLeave();
+    let got=false,gone=null;
+    const offs=[
+      F.onValue(F.child(room,"out/"+uid),s=>{
+        if(!s.exists()){ // host gone? give it a few seconds in case their internet blipped
+          if(got&&!closed&&!gone)gone=setTimeout(()=>{if(!closed)onClose()},6000);return}
+        clearTimeout(gone);gone=null;got=true;
+        let d;try{d=JSON.parse(s.val())}catch(e){return}onData(d)},
+        ()=>{if(!closed)onClose()}),
+      watchConnection(F,db,async()=>{if(closed)return;try{await armLeave();onOpen()}catch(e){}}) // rejoin after a blip
+    ];
+    api={send,close(){closed=true;clearTimeout(gone);offs.forEach(f=>f());F.onDisconnect(me).cancel();
+      F.set(me,JSON.stringify({t:"leave",k:++k})).catch(()=>{})}};
+    onOpen();
+  })().catch(e=>{console.warn(e);if(!closed)onFail("Couldn't connect. Check your internet and try again.")});
+  return{send:d=>api.send(d),close:()=>{closed=true;api.close()}};
 }
 
 /* ---------- HOST: the game itself runs on the host's phone ---------- */
@@ -261,8 +316,8 @@ function startHost(name,tries=0){
   G={code,phase:"lobby",players:[],rounds:3,round:0,item:-1,imp:null,lastImp:null,order:[],turn:0,votes:{},voteEnd:0,timer:null,result:null,used:[]};
   net=hostNet(code,
     ()=>{G.players.push({id:"H",name,color:COLORS[0],score:0,on:true});keepAwake();broadcast()},
-    type=>{net.close();if(type==="unavailable-id"&&tries<4)startHost(name,tries+1);else fail("Couldn't create a game. Check your internet and try again.","home")},
-    hostIn,hostLeave);
+    type=>{net.close();if(type==="taken"&&tries<4)startHost(name,tries+1);else fail("Couldn't create a game. Check your internet and try again.","home")},
+    hostIn,hostLeave,broadcast);
 }
 function sendTo(pid,msg){if(pid==="H")receive(msg);else net.send(pid,msg)}
 
@@ -579,7 +634,6 @@ function confetti(){
     if(t-t0<6000)requestAnimationFrame(f);else c.remove()})(t0);
 }
 
-if(!window.Peer&&!LOCAL){view="error";errMsg="Couldn't load the game. Check your internet and refresh.";errBack="home"}
 render();
 }
 </script>
