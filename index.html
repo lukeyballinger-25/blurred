@@ -74,9 +74,13 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 .cover{font:400 30px/1.1 "Lilita One",sans-serif}
 .cover small{display:block;font:800 17px Nunito,sans-serif;margin-top:8px;opacity:.7}
 .card.closed{background:repeating-linear-gradient(45deg,#fff 0 18px,#f2f2f2 18px 36px)}
-.emo{font-size:150px;line-height:1.1}
-.card.mini .emo{font-size:80px}
-.emo.blur{filter:blur(20px) saturate(1.5);transform:scale(1.1)}
+.pic{width:100%;height:min(44svh,340px);border-radius:18px;overflow:hidden;background:#f1f1f1;flex:none}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic.blur img{object-fit:cover;filter:blur(24px) saturate(1.4);transform:scale(1.3)}
+.pic img.broken{visibility:hidden}
+.reveal{position:fixed;inset:0;z-index:20;background:rgba(22,22,22,.6);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:none}
+.reveal .card{width:min(460px,100%);max-height:calc(100svh - 32px);min-height:0;padding:18px;cursor:default}
+.reveal .iname{font-size:clamp(32px,9vw,44px)}
 .iname{font:400 44px/1.05 "Lilita One",sans-serif}
 .impt{font:400 34px/1.05 "Lilita One",sans-serif;color:#fff;background:var(--red);padding:8px 16px;border-radius:14px}
 .sz{font-size:20px}
@@ -112,7 +116,8 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 @keyframes pop{from{transform:scale(0);opacity:0}}
 .verdict{text-align:center;font:400 28px "Lilita One",sans-serif;animation:pop .5s both 1.2s}
 .itemline{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:10px;font-size:20px}
-.itemline span{font-size:56px;line-height:1}
+.itemline .th{width:72px;height:72px;border-radius:12px;overflow:hidden;flex:none;background:#eee}
+.itemline .th img{width:100%;height:100%;object-fit:cover;display:block}
 .itemline b{font:400 30px "Lilita One",sans-serif;display:block}
 .res{display:flex;flex-direction:column;gap:8px}
 .rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
@@ -147,22 +152,244 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 {
 /* ---------- data ---------- */
 // [emoji, name, size 0=small 1=medium 2=large]
+// [photo, name, size 0=small 1=medium 2=large]. Photos: Wikipedia / Wikimedia Commons (free licences)
 const ITEMS=[
-["🔑","Key",0],["✂️","Scissors",0],["🪥","Toothbrush",0],["🍌","Banana",0],["🍎","Apple",0],["🥚","Egg",0],["🧀","Cheese",0],["🍩","Donut",0],
-["🍦","Ice cream",0],["🥕","Carrot",0],["🍋","Lemon",0],["🍓","Strawberry",0],["🌶️","Chilli",0],["🥑","Avocado",0],["🍪","Cookie",0],["⌚","Watch",0],
-["📱","Phone",0],["🕶️","Sunglasses",0],["💍","Ring",0],["🪙","Coin",0],["🔋","Battery",0],["💡","Light bulb",0],["🧲","Magnet",0],["✏️","Pencil",0],
-["🎲","Dice",0],["🧦","Sock",0],["🧽","Sponge",0],["🐸","Frog",0],["🐝","Bee",0],["🐌","Snail",0],["🕷️","Spider",0],["🐭","Mouse",0],["🔦","Torch",0],
-["🥄","Spoon",0],["🍄","Mushroom",0],["🎈","Balloon",0],["🌭","Hot dog",0],["🍔","Burger",0],
-["🔨","Hammer",1],["🪓","Axe",1],["🎸","Guitar",1],["⚽","Soccer ball",1],["🏀","Basketball",1],["🎒","Backpack",1],["☂️","Umbrella",1],["🍉","Watermelon",1],
-["🍍","Pineapple",1],["🧯","Fire extinguisher",1],["💻","Laptop",1],["📷","Camera",1],["🎧","Headphones",1],["🥾","Boot",1],["👑","Crown",1],["🧢","Cap",1],
-["🪴","Pot plant",1],["🐈","Cat",1],["🐕","Dog",1],["🐔","Chicken",1],["🐧","Penguin",1],["🦜","Parrot",1],["🐍","Snake",1],["🍳","Frying pan",1],
-["🫖","Teapot",1],["⏰","Alarm clock",1],["🧸","Teddy bear",1],["🛹","Skateboard",1],["🎃","Pumpkin",1],["🍞","Bread",1],["🎂","Birthday cake",1],
-["🪣","Bucket",1],["🧰","Toolbox",1],["🪃","Boomerang",1],["🥁","Drum",1],["🎺","Trumpet",1],["🏆","Trophy",1],["🧹","Broom",1],["🪑","Chair",1],["🚽","Toilet",1],
-["🚗","Car",2],["🚲","Bike",2],["⛵","Sailboat",2],["🚀","Rocket",2],["✈️","Plane",2],["🚁","Helicopter",2],["🚜","Tractor",2],["🚂","Train",2],
-["🏠","House",2],["🌳","Tree",2],["🛏️","Bed",2],["🛋️","Couch",2],["🚪","Door",2],["🦒","Giraffe",2],["🐘","Elephant",2],["🦈","Shark",2],["🐄","Cow",2],
-["🐎","Horse",2],["🦘","Kangaroo",2],["🐊","Crocodile",2],["⛺","Tent",2],["🎡","Ferris wheel",2],["🏰","Castle",2],["🌋","Volcano",2],["🛁","Bathtub",2],
-["🛒","Shopping trolley",2],["🦖","T-rex",2],["🐋","Whale",2]
+["U6/61/Rubiks_cube_solved.jpg", "Rubik's Cube", 0],
+["T2/24/Yo-Yo-Plastic-Toy-Green.jpg/500px-Yo-Yo-Plastic-Toy-Green.jpg", "Yo-yo", 0],
+["Te/ec/16-hole_chrom_10-hole_diatonic.jpg/500px-16-hole_chrom_10-hole_diatonic.jpg", "Harmonica", 0],
+["Tb/b3/2023_Kazoo_%281%29.jpg/500px-2023_Kazoo_%281%29.jpg", "Kazoo", 0],
+["T7/70/Whoopee_cushion.jpg/500px-Whoopee_cushion.jpg", "Whoopee cushion", 0],
+["Tf/f0/Santa_snow_globe.jpg/500px-Santa_snow_globe.jpg", "Snow globe", 0],
+["U9/90/Magic8ball.jpg", "Magic 8 Ball", 0],
+["T7/7c/Game-Boy-FL.png/500px-Game-Boy-FL.png", "Game Boy", 0],
+["T7/73/0464_Fuji_Instax_210_Polaroid_600_Spirit_Fuji_Cheki_%287159344382%29.jpg/500px-0464_Fuji_Instax_210_Polaroid_600_Spirit_Fuji_Cheki_%287159344382%29.jpg", "Polaroid camera", 0],
+["Ub/bd/Recreational_Walkie_Talkies.jpg", "Walkie-talkie", 0],
+["Tf/fe/Pocket_Watch_%28Savonette%29.jpg/500px-Pocket_Watch_%28Savonette%29.jpg", "Pocket watch", 0],
+["T8/8e/2016_Busola.JPG/500px-2016_Busola.JPG", "Compass", 0],
+["Ud/d2/Stethoscope-2.png", "Stethoscope", 0],
+["Tb/bc/Corkscrews_December_2014-1.jpg/500px-Corkscrews_December_2014-1.jpg", "Corkscrew", 0],
+["Ub/b2/Garlic_Press_and_Garlic.jpg", "Garlic press", 0],
+["Tc/ce/Pizza-slicer.jpg/500px-Pizza-slicer.jpg", "Pizza cutter", 0],
+["T4/43/Kuechenreibe_%28fcm%29.jpg/500px-Kuechenreibe_%28fcm%29.jpg", "Cheese grater", 0],
+["U8/85/Schneebesen1.JPG", "Whisk", 0],
+["U3/39/Benutzung_eines_Nussknackers.gif", "Nutcracker", 0],
+["U9/9e/Half-hour_sand_glass_MET_ES268.jpg", "Hourglass", 0],
+["T8/87/Poppy_seed_grinder_Jupiter_560.jpg/500px-Poppy_seed_grinder_Jupiter_560.jpg", "Pepper grinder", 0],
+["Ud/d4/Many-chopsticks.jpg", "Chopsticks", 0],
+["Td/d2/Fortune_cookies.jpg/500px-Fortune_cookies.jpg", "Fortune cookie", 0],
+["U8/84/Vegemite_brand_logo.png", "Vegemite", 0],
+["Tc/c5/Mocha_Flake_amingtons.jpg/500px-Mocha_Flake_amingtons.jpg", "Lamington", 0],
+["T6/67/Pavlova_dessert.JPG/500px-Pavlova_dessert.JPG", "Pavlova", 0],
+["T4/4e/Sausage_roll_-_One_Market%2C_One_Garden_Brighton_%28cropped%29.jpg/500px-Sausage_roll_-_One_Market%2C_One_Garden_Brighton_%28cropped%29.jpg", "Sausage roll", 0],
+["Te/ee/Fairy_Bread.jpg/500px-Fairy_Bread.jpg", "Fairy bread", 0],
+["T4/43/Pitaya_cross_section_ed2.jpg/500px-Pitaya_cross_section_ed2.jpg", "Dragon fruit", 0],
+["T6/6a/Pomegranate_Juice_%282019%29.jpg/500px-Pomegranate_Juice_%282019%29.jpg", "Pomegranate", 0],
+["T2/23/Brussels_sprout_closeup.jpg/500px-Brussels_sprout_closeup.jpg", "Brussels sprout", 0],
+["T3/32/Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg/500px-Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg", "Coconut", 0],
+["Tf/f3/2006-02-04_Metal_spiral.jpg/500px-2006-02-04_Metal_spiral.jpg", "Slinky", 0],
+["Te/e5/Taj_Mahal_drawing_on_an_Etch-A-Sketch.jpg/500px-Taj_Mahal_drawing_on_an_Etch-A-Sketch.jpg", "Etch A Sketch", 0],
+["T8/8e/Rubber_duckies_So_many_ducks.jpg/500px-Rubber_duckies_So_many_ducks.jpg", "Rubber duck", 0],
+["T6/6b/Bubble_Wrap.jpg/500px-Bubble_Wrap.jpg", "Bubble wrap", 0],
+["U4/45/Spinner_lure_no_feather_ora.png", "Fishing lure", 0],
+["U0/05/RedPushPin_%28cropped%29.jpg", "Drawing pin", 0],
+["T9/94/Wanzijia.jpg/500px-Wanzijia.jpg", "Paper clip", 0],
+["Tb/b1/2017_Zszywacz_biurowy.jpg/500px-2017_Zszywacz_biurowy.jpg", "Stapler", 0],
+["Te/e6/3_perforators.jpg/500px-3_perforators.jpg", "Hole punch", 0],
+["Td/dc/Post-it-2020.svg/500px-Post-it-2020.svg.png", "Sticky note", 0],
+["T7/7b/Fountain_pen_writing_%28literacy%29.jpg/500px-Fountain_pen_writing_%28literacy%29.jpg", "Fountain pen", 0],
+["T1/1d/Pinus_coulteri_MHNT_Cone.jpg/500px-Pinus_coulteri_MHNT_Cone.jpg", "Pine cone", 0],
+["T2/2e/Quercus_robur_acorn_-_Keila.jpg/500px-Quercus_robur_acorn_-_Keila.jpg", "Acorn", 0],
+["Tc/c7/Starfish_montage.png/500px-Starfish_montage.png", "Starfish", 0],
+["T8/8e/Calliactis_and_Dardanus_001.JPG/500px-Calliactis_and_Dardanus_001.JPG", "Hermit crab", 0],
+["T2/25/Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg/500px-Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg", "Seahorse", 0],
+["Uc/ce/Tetraodon-hispidus.jpg", "Pufferfish", 0],
+["T1/10/Mantis_%28European%29.jpg/500px-Mantis_%28European%29.jpg", "Praying mantis", 0],
+["U0/0d/Le_Caylar_fg01.JPG", "Stick insect", 0],
+["Tf/f7/Sparassidae_Palystes_castaneus_mature_female_9923s.jpg/500px-Sparassidae_Palystes_castaneus_mature_female_9923s.jpg", "Huntsman spider", 0],
+["T9/99/Canetoadmale.jpg/500px-Canetoadmale.jpg", "Cane toad", 0],
+["T8/8a/Panther_Chameleon_738367_%28cropped%29.jpg/500px-Panther_Chameleon_738367_%28cropped%29.jpg", "Chameleon", 0],
+["T7/72/Igel.JPG/500px-Igel.JPG", "Hedgehog", 0],
+["Tf/f0/Compactcassette.jpg/500px-Compactcassette.jpg", "Cassette tape", 0],
+["Td/de/Homemade_lip_balm.jpg/500px-Homemade_lip_balm.jpg", "Lip balm", 0],
+["T4/4d/Nail-clippers-variety.jpg/500px-Nail-clippers-variety.jpg", "Nail clippers", 0],
+["Td/d3/Tweezers_made_of_martensitic_stainless_steel_JIS_SUS410.jpg/500px-Tweezers_made_of_martensitic_stainless_steel_JIS_SUS410.jpg", "Tweezers", 0],
+["Ua/a7/Kronkorken.gif", "Bottle opener", 0],
+["Ta/a4/Kitchen-Scooper-Large.jpg/500px-Kitchen-Scooper-Large.jpg", "Ice cream scoop", 0],
+["U1/1c/6sided_dice_%28cropped%29.jpg", "Dice", 0],
+["T4/4e/Chess_pieces_close_up.jpg/500px-Chess_pieces_close_up.jpg", "Chess piece", 0],
+["T8/83/003_Welth%C3%B6lzer_anagoria.JPG/500px-003_Welth%C3%B6lzer_anagoria.JPG", "Matchbox", 0],
+["Tf/f2/Persea_americana_fruit_2.JPG/500px-Persea_americana_fruit_2.JPG", "Avocado", 0],
+["T3/30/BrezelnSalz02_%28cropped%29.JPG/500px-BrezelnSalz02_%28cropped%29.JPG", "Pretzel", 0],
+["T2/2a/Croissant-Petr_Kratochvil.jpg/500px-Croissant-Petr_Kratochvil.jpg", "Croissant", 0],
+["T6/60/Sushi_platter.jpg/500px-Sushi_platter.jpg", "Sushi", 0],
+["T4/40/HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_Kwan_Yick_Building_%E5%90%8D%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_food_%E5%90%9E%E9%BA%B5_Wonton_dim_sum_October_2020_SS2_01.jpg/500px-HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_Kwan_Yick_Building_%E5%90%8D%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_food_%E5%90%9E%E9%BA%B5_Wonton_dim_sum_October_2020_SS2_01.jpg", "Dumpling", 0],
+["T7/73/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg/500px-001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg", "Taco", 0],
+["T1/11/VanillaMacaron.jpg/500px-VanillaMacaron.jpg", "Macaron", 0],
+["Tc/c6/Chocolate_con_churros_%2827343655726%29.jpg/500px-Chocolate_con_churros_%2827343655726%29.jpg", "Churro", 0],
+["Tc/c6/Cupcakes%2C_chocolate_and_strawberry_flavour.jpg/500px-Cupcakes%2C_chocolate_and_strawberry_flavour.jpg", "Cupcake", 0],
+["Tc/c1/CornDog.jpg/500px-CornDog.jpg", "Corn dog", 0],
+["Ta/af/Abacus_%28PSF%29.png/500px-Abacus_%28PSF%29.png", "Abacus", 1],
+["T2/24/Lava_lamps_%2816136876840%29.jpg/500px-Lava_lamps_%2816136876840%29.jpg", "Lava lamp", 1],
+["T7/79/A_converter_free-bass_piano-accordion_and_a_Russian_bayan.jpg/500px-A_converter_free-bass_piano-accordion_and_a_Russian_bayan.jpg", "Accordion", 1],
+["Tc/c9/Australiandidgeridoos.jpg/500px-Australiandidgeridoos.jpg", "Didgeridoo", 1],
+["T9/9b/Kumalae_ukulele_of_c._1910.webm/500px-Kumalae_ukulele_of_c._1910.webm.jpg", "Ukulele", 1],
+["Ue/e5/Pandeiro_new_30-09-07.jpg", "Tambourine", 1],
+["Te/ee/Vinilos_distintos_tama%C3%B1os.jpg/500px-Vinilos_distintos_tama%C3%B1os.jpg", "Vinyl record", 1],
+["Tb/b7/MEK_II-371.jpg/500px-MEK_II-371.jpg", "Typewriter", 1],
+["T7/7b/Rotarydial.JPG/500px-Rotarydial.JPG", "Rotary phone", 1],
+["T1/1c/Mechero_Bunsen.jpg/500px-Mechero_Bunsen.jpg", "Bunsen burner", 1],
+["Tb/b7/Ukrainian_microscope_%28cropped%29.jpg/500px-Ukrainian_microscope_%28cropped%29.jpg", "Microscope", 1],
+["Td/dc/The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg/500px-The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg", "Globe", 1],
+["T7/7c/Stihlblowers.jpg/500px-Stihlblowers.jpg", "Leaf blower", 1],
+["T2/25/Chainsaw.JPG/500px-Chainsaw.JPG", "Chainsaw", 1],
+["T2/2b/Plopper.jpg/500px-Plopper.jpg", "Plunger", 1],
+["T6/68/Lawn_Mowing_DVIDS119604.jpg/500px-Lawn_Mowing_DVIDS119604.jpg", "Lawn mower", 1],
+["T1/1f/2008-07-15_Construction_wheelbarrow_at_Duke.jpg/500px-2008-07-15_Construction_wheelbarrow_at_Duke.jpg", "Wheelbarrow", 1],
+["T1/1b/MetalwateringcansDec08.jpg/500px-MetalwateringcansDec08.jpg", "Watering can", 1],
+["Td/d9/ML-W%C3%A4chter_%28cropped%29.JPG/500px-ML-W%C3%A4chter_%28cropped%29.JPG", "Garden gnome", 1],
+["T2/27/Hammock11.jpg/500px-Hammock11.jpg", "Hammock", 1],
+["U6/66/Pogo_Stick.jpg", "Pogo stick", 1],
+["T5/54/%22Egyptian_boomerang%22_%283210654118%29.jpg/500px-%22Egyptian_boomerang%22_%283210654118%29.jpg", "Boomerang", 1],
+["T9/97/Bodyboarding_1_2007.jpg/500px-Bodyboarding_1_2007.jpg", "Bodyboard", 1],
+["Tb/b8/SwimFins_02.jpg/500px-SwimFins_02.jpg", "Flippers", 1],
+["Tf/fa/Frisbee_090719.jpg/500px-Frisbee_090719.jpg", "Frisbee", 1],
+["U2/20/Sports_Model_John_Quinlan_Autographed_Muay_Thai_Boxing_Gloves.jpg", "Boxing glove", 1],
+["Tf/f1/Jamesunicycle.jpg/500px-Jamesunicycle.jpg", "Unicycle", 1],
+["T5/5d/Roller-skate.jpg/500px-Roller-skate.jpg", "Roller skates", 1],
+["T3/3c/1910_top_hat.jpg/500px-1910_top_hat.jpg", "Top hat", 1],
+["T0/05/CharroHatsMAPDF.JPG/500px-CharroHatsMAPDF.JPG", "Sombrero", 1],
+["Td/d3/Felthat.jpg/500px-Felthat.jpg", "Cowboy hat", 1],
+["T7/74/Flip_flops.jpg/500px-Flip_flops.jpg", "Thongs", 1],
+["T2/23/UggBoots_SMC.JPG/500px-UggBoots_SMC.JPG", "Ugg boots", 1],
+["U0/08/Colourful_ballet_tutu.jpg", "Tutu", 1],
+["U8/82/Ring_buoy_with_light.jpg", "Life ring", 1],
+["Td/d1/Kotwica_SS_Pozna%C5%84.JPG/500px-Kotwica_SS_Pozna%C5%84.JPG", "Anchor", 1],
+["T6/66/PI%C3%91ATA.jpg/500px-PI%C3%91ATA.jpg", "Piñata", 1],
+["Uf/fc/Du200613.png", "Cuckoo clock", 1],
+["Ud/d6/Rendu_3D_d%27une_boule_%C3%A0_facette_en_mouvement.gif", "Disco ball", 1],
+["T8/85/Zanotta_Sacco_chair_with_houndstooth_upholstery.jpg/500px-Zanotta_Sacco_chair_with_houndstooth_upholstery.jpg", "Beanbag", 1],
+["Tc/c3/Un_appareil_%C3%A9lectrique_%C3%A0_gaufres_en_France_en_d%C3%A9cembre_2021.jpg/500px-Un_appareil_%C3%A9lectrique_%C3%A0_gaufres_en_France_en_d%C3%A9cembre_2021.jpg", "Waffle maker", 1],
+["Te/ec/Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff/lossless-page1-960px-Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff.png", "Toaster", 1],
+["Tc/c8/Bernadotte_Wasserkessel.jpg/500px-Bernadotte_Wasserkessel.jpg", "Kettle", 1],
+["T5/59/Rocket_silver_metal_espresso_machine_on_table.jpg/500px-Rocket_silver_metal_espresso_machine_on_table.jpg", "Coffee machine", 1],
+["Ud/d6/Rice_Cooker_1.png", "Rice cooker", 1],
+["T4/41/Tabletop_convection_oven.jpg/500px-Tabletop_convection_oven.jpg", "Air fryer", 1],
+["T0/08/Panasonic_NN-SD69LS_20220410.jpg/500px-Panasonic_NN-SD69LS_20220410.jpg", "Microwave", 1],
+["Ub/b8/Sandwich_toaster_open.jpg", "Jaffle maker", 1],
+["Tf/fc/Thermos.JPG/500px-Thermos.JPG", "Thermos", 1],
+["Te/e2/Sparschwein_Haspa02.jpg/500px-Sparschwein_Haspa02.jpg", "Piggy bank", 1],
+["T1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/500px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg", "Platypus", 1],
+["Te/e9/Short-beaked_echidna_in_ANBG.jpg/500px-Short-beaked_echidna_in_ANBG.jpg", "Echidna", 1],
+["T1/18/Vombatus_ursinus_-Maria_Island_National_Park.jpg/500px-Vombatus_ursinus_-Maria_Island_National_Park.jpg", "Wombat", 1],
+["T3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg/500px-Setonix_brachyurus_on_Rottnest_Island_1.jpg", "Quokka", 1],
+["Tb/be/Bicho-pregui%C3%A7a_3.jpg/500px-Bicho-pregui%C3%A7a_3.jpg", "Sloth", 1],
+["T5/57/Octopus2.jpg/500px-Octopus2.jpg", "Octopus", 1],
+["T4/44/Jelly_cc11.jpg/500px-Jelly_cc11.jpg", "Jellyfish", 1],
+["T0/0b/KreeftbijDenOsse.jpg/500px-KreeftbijDenOsse.jpg", "Lobster", 1],
+["Tb/b4/Nine-banded_Armadillo.jpg/500px-Nine-banded_Armadillo.jpg", "Armadillo", 1],
+["T1/19/Dacelo_novaeguineae_waterworks.jpg/500px-Dacelo_novaeguineae_waterworks.jpg", "Kookaburra", 1],
+["T1/10/Cracticus_tibicen_hypoleuca_male_domain.jpg/500px-Cracticus_tibicen_hypoleuca_male_domain.jpg", "Magpie", 1],
+["T9/9d/Galah_%28Eolophus_roseicapilla_albiceps%29_male_Adelaide.jpg/500px-Galah_%28Eolophus_roseicapilla_albiceps%29_male_Adelaide.jpg", "Galah", 1],
+["T3/3a/Australian_Ibis%2C_Adelaide_SA%2C_Australia_imported_from_iNaturalist_photo_119085931.jpg/500px-Australian_Ibis%2C_Adelaide_SA%2C_Australia_imported_from_iNaturalist_photo_119085931.jpg", "Bin chicken", 1],
+["T3/38/Flamingos_Laguna_Colorada.jpg/500px-Flamingos_Laguna_Colorada.jpg", "Flamingo", 1],
+["Td/d4/Pelikan_Walvis_Bay.jpg/500px-Pelikan_Walvis_Bay.jpg", "Pelican", 1],
+["Te/e7/Toucans_%28Ramphastidae%29.jpg/500px-Toucans_%28Ramphastidae%29.jpg", "Toucan", 1],
+["Tc/c5/Peacock_Plumage.jpg/500px-Peacock_Plumage.jpg", "Peacock", 1],
+["T5/56/Bubo_bubo_sibiricus_-_01.JPG/500px-Bubo_bubo_sibiricus_-_01.JPG", "Owl", 1],
+["T5/5c/FrenchMarketPumpkinsB.jpg/500px-FrenchMarketPumpkinsB.jpg", "Pumpkin", 1],
+["T4/47/Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg/500px-Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg", "Watermelon", 1],
+["T7/74/%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg/500px-%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg", "Pineapple", 1],
+["T3/3c/Wheeled_fire_extinguisher.jpg/500px-Wheeled_fire_extinguisher.jpg", "Fire extinguisher", 1],
+["U3/3d/Cones.jpg", "Traffic cone", 1],
+["U1/1b/Violin_VL100.png", "Violin", 1],
+["T1/12/Yamaha_Trumpet_YTR-8335LA_crop.jpg/500px-Yamaha_Trumpet_YTR-8335LA_crop.jpg", "Trumpet", 1],
+["T9/97/Eight_saxophone_sizes_smaller.png/500px-Eight_saxophone_sizes_smaller.png", "Saxophone", 1],
+["U7/73/Bongos_Meinl_HB100-NT.jpg", "Bongo drums", 1],
+["T7/7a/Numatic_Henry_vacuum_cleaner_%283308986870%29_%28cropped%29.jpg/500px-Numatic_Henry_vacuum_cleaner_%283308986870%29_%28cropped%29.jpg", "Vacuum cleaner", 1],
+["Tc/ca/Teal_and_white_electric_steam_iron_-_side_view.jpg/500px-Teal_and_white_electric_steam_iron_-_side_view.jpg", "Clothes iron", 1],
+["Te/ea/Hairdryer_20101109.jpg/500px-Hairdryer_20101109.jpg", "Hair dryer", 1],
+["Tc/c6/Victor-Mousetrap.jpg/500px-Victor-Mousetrap.jpg", "Mousetrap", 1],
+["T8/8f/Sialia_sialis_house_%28480393025%29.jpg/500px-Sialia_sialis_house_%28480393025%29.jpg", "Birdhouse", 1],
+["U6/68/CNW_brakeman%27s_kerosene_lantern.JPG", "Lantern", 1],
+["U6/64/Saint_Edward%27s_Crown.jpg", "Crown", 1],
+["T9/9a/Une_arbal%C3%A8te_classique.jpg/500px-Une_arbal%C3%A8te_classique.jpg", "Crossbow", 1],
+["T0/02/Forklift_Truck-no_lines.svg/500px-Forklift_Truck-no_lines.svg.png", "Forklift", 2],
+["T8/82/Excavator_Postiguet_Beach_2.jpg/500px-Excavator_Postiguet_Beach_2.jpg", "Excavator", 2],
+["T8/8a/2006_Ojiya_balloon_festival_011.jpg/500px-2006_Ojiya_balloon_festival_011.jpg", "Hot air balloon", 2],
+["Td/df/Zeppellin_NT_amk.JPG/500px-Zeppellin_NT_amk.JPG", "Blimp", 2],
+["Tb/bb/US_Navy_040730-N-1234E-002_PCU_Virginia_%28SSN_774%29_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg/500px-US_Navy_040730-N-1234E-002_PCU_Virginia_%28SSN_774%29_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg", "Submarine", 2],
+["Ta/a0/Abellio_LT157_%28LTZ1157%29_Holborn_Viaduct_20.01.2024.jpg/500px-Abellio_LT157_%28LTZ1157%29_Holborn_Viaduct_20.01.2024.jpg", "Double-decker bus", 2],
+["T6/64/Hollywood_Cone_Ice_Cream_Truck_1.jpg/500px-Hollywood_Cone_Ice_Cream_Truck_1.jpg", "Ice cream truck", 2],
+["T6/6c/Falafel_truck_in_NYC_blizzard.jpg/500px-Falafel_truck_in_NYC_blizzard.jpg", "Food truck", 2],
+["T8/8e/Yamaha_Drive_2_golf_car.jpg/500px-Yamaha_Drive_2_golf_car.jpg", "Golf cart", 2],
+["U9/9e/Black_x2_and_white_i2.jpg", "Segway", 2],
+["T1/17/Couple_of_teenagers_riding_a_jetski_splashing_on_the_Mekong_in_Laos.jpg/500px-Couple_of_teenagers_riding_a_jetski_splashing_on_the_Mekong_in_Laos.jpg", "Jet ski", 2],
+["T3/34/Mohammad_Abubakar_Durrani_with_Kayak_paddlers_Pakistan_in_snow_training_2012_%28Hanna_Lake%29.jpg/500px-Mohammad_Abubakar_Durrani_with_Kayak_paddlers_Pakistan_in_snow_training_2012_%28Hanna_Lake%29.jpg", "Kayak", 2],
+["Ta/ae/White_Fiat_Ducato_Campervan_2006.jpg/500px-White_Fiat_Ducato_Campervan_2006.jpg", "Campervan", 2],
+["Td/d0/Dublin_Fire_Brigade_Pump_Ladder_D32.jpg/500px-Dublin_Fire_Brigade_Pump_Ladder_D32.jpg", "Fire truck", 2],
+["T7/7d/LA-City-Sanitation-trash-truck-1.jpg/500px-LA-City-Sanitation-trash-truck-1.jpg", "Garbage truck", 2],
+["T1/1e/Corn_combine_harvest_with_grain_cart-4.jpg/500px-Corn_combine_harvest_with_grain_cart-4.jpg", "Combine harvester", 2],
+["Tf/fd/DK_Fanoe_Windmill01.JPG/500px-DK_Fanoe_Windmill01.JPG", "Windmill", 2],
+["Tb/ba/Windmills_D1-D4_%28Thornton_Bank%29.jpg/500px-Windmills_D1-D4_%28Thornton_Bank%29.jpg", "Wind turbine", 2],
+["Ta/a6/Aerial_photograph_60D_2012_05_13_8760_DxO_retusche.jpg/500px-Aerial_photograph_60D_2012_05_13_8760_DxO_retusche.jpg", "Lighthouse", 2],
+["Tb/b7/Arba_domo_en_la_parko_de_la_Ch%C3%A2teau_de_Langeais_02.jpg/500px-Arba_domo_en_la_parko_de_la_Ch%C3%A2teau_de_Langeais_02.jpg", "Treehouse", 2],
+["Ta/ab/Oglala_girl_in_front_of_a_tipi2.jpg/500px-Oglala_girl_in_front_of_a_tipi2.jpg", "Teepee", 2],
+["U3/38/Lightmatter_phonebooths_%28_South_Lake%2C_Pasadena%2C_California%29.jpg", "Phone booth", 2],
+["Ue/ea/CandiesVendingMachine1952.jpg", "Vending machine", 2],
+["Td/da/Fliperama.jpg/500px-Fliperama.jpg", "Arcade machine", 2],
+["T7/7f/A_rebuilt_Terminator_2_pinball_machine_by_Wayne_Patrick_Finn_Melbourne_Australia._38.jpg/500px-A_rebuilt_Terminator_2_pinball_machine_by_Wayne_Patrick_Finn_Melbourne_Australia._38.jpg", "Pinball machine", 2],
+["T0/01/Steinway_Vienna_002.JPG/500px-Steinway_Vienna_002.JPG", "Grand piano", 2],
+["T8/8e/Jumping_castle.jpg/500px-Jumping_castle.jpg", "Bouncy castle", 2],
+["T6/65/Luna_Park_Melbourne_scenic_railway.jpg/500px-Luna_Park_Melbourne_scenic_railway.jpg", "Roller coaster", 2],
+["Td/d8/Man%C3%A8geLR1.jpg/500px-Man%C3%A8geLR1.jpg", "Merry-go-round", 2],
+["Tc/cd/Hills_Hoist_Balwyn_Victoria.JPG/500px-Hills_Hoist_Balwyn_Victoria.JPG", "Hills Hoist", 2],
+["T0/08/Grilling.jpg/500px-Grilling.jpg", "Barbecue", 2],
+["Tc/cc/Hometrampoline.jpg/500px-Hometrampoline.jpg", "Trampoline", 2],
+["T5/5d/WaikikiSurfboards.JPG/500px-WaikikiSurfboards.JPG", "Surfboard", 2],
+["T1/11/Lossy-page1-2122px-H%C3%A4strustning_-_Livrustkammaren_-_72697_aaa.jpg/500px-Lossy-page1-2122px-H%C3%A4strustning_-_Livrustkammaren_-_72697_aaa.jpg", "Suit of armour", 2],
+["T9/9f/Holt_Renfrew_Mannequins.jpg/500px-Holt_Renfrew_Mannequins.jpg", "Mannequin", 2],
+["U7/76/Kakashi2.jpg", "Scarecrow", 2],
+["T2/22/Snowman_in_Indiana_2014.jpg/500px-Snowman_in_Indiana_2014.jpg", "Snowman", 2],
+["T3/3c/Stonehenge2007_07_30.jpg/500px-Stonehenge2007_07_30.jpg", "Stonehenge", 2],
+["T8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/500px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg", "Eiffel Tower", 2],
+["T3/38/Sydney_opera_house_side_view.jpg/500px-Sydney_opera_house_side_view.jpg", "Sydney Opera House", 2],
+["T4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/500px-Italy_-_Pisa_-_Leaning_Tower.jpg", "Leaning Tower of Pisa", 2],
+["T4/42/Sphinx_with_the_third_pyramid.jpg/500px-Sphinx_with_the_third_pyramid.jpg", "Sphinx", 2],
+["Te/e0/Alaska_moose.jpg/500px-Alaska_moose.jpg", "Moose", 2],
+["Tf/f2/Portrait_Hippopotamus_in_the_water.jpg/500px-Portrait_Hippopotamus_in_the_water.jpg", "Hippo", 2],
+["Tf/ff/081_White_rhinoceros_%28male%29_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg/500px-081_White_rhinoceros_%28male%29_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg", "Rhino", 2],
+["T8/87/Walrus_in_the_Russian_Arctic_National_Park%2C_Novaya_Zemlya_2015-2.jpg/500px-Walrus_in_the_Russian_Arctic_National_Park%2C_Novaya_Zemlya_2015-2.jpg", "Walrus", 2],
+["Tb/bb/Gorille_des_plaines_de_l%27ouest_%C3%A0_l%27Espace_Zoologique.jpg/500px-Gorille_des_plaines_de_l%27ouest_%C3%A0_l%27Espace_Zoologique.jpg", "Gorilla", 2],
+["U6/66/Polar_Bear_-_Alaska_%28cropped%29.jpg", "Polar bear", 2],
+["T4/43/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg/500px-07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg", "Camel", 2],
+["Tc/c9/Struthio_Diversity.jpg/500px-Struthio_Diversity.jpg", "Ostrich", 2],
+["Tf/f5/202306_Varanus_komodoensis.jpg/500px-202306_Varanus_komodoensis.jpg", "Komodo dragon", 2],
+["T4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/500px-SaltwaterCrocodile%28%27Maximo%27%29.jpg", "Saltwater croc", 2],
+["T9/9d/Emu_1_-_Tidbinbilla.jpg/500px-Emu_1_-_Tidbinbilla.jpg", "Emu", 2],
+["Tb/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg/500px-%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg", "Narwhal", 2],
+["T3/30/Dharavandhoo_Thila_-_Manata_Black_Pearl.JPG/500px-Dharavandhoo_Thila_-_Manata_Black_Pearl.JPG", "Manta ray", 2],
+["Tb/bf/Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg/500px-Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg", "Hammerhead shark", 2],
+["T3/37/Killerwhales_jumping.jpg/500px-Killerwhales_jumping.jpg", "Killer whale", 2],
+["Ta/ad/Siegsdorfer_Mammut.jpg/500px-Siegsdorfer_Mammut.jpg", "Woolly mammoth", 2],
+["T5/55/Triceratops_herd_AM.jpg/500px-Triceratops_herd_AM.jpg", "Triceratops", 2],
+["Tb/bc/Journal.pone.0138352.g001A.jpg/500px-Journal.pone.0138352.g001A.jpg", "Stegosaurus", 2],
+["Td/d6/STS120LaunchHiRes-edit1.jpg/500px-STS120LaunchHiRes-edit1.jpg", "Space Shuttle", 2],
+["T2/2c/Building_Fairs_Brno_2011_%28170%29.jpg/500px-Building_Fairs_Brno_2011_%28170%29.jpg", "Hot tub", 2],
+["T2/23/Clawfoot_bathtub.jpg/500px-Clawfoot_bathtub.jpg", "Bathtub", 2],
+["T3/38/Moravsk%C3%A1_galerie_02_-_Thonet-Mundus_k%C5%99eslo.jpg/500px-Moravsk%C3%A1_galerie_02_-_Thonet-Mundus_k%C5%99eslo.jpg", "Rocking chair", 2],
+["Tb/b7/Frau_mit_Einkaufswagen_%2837939692236%29.jpg/500px-Frau_mit_Einkaufswagen_%2837939692236%29.jpg", "Shopping trolley", 2],
+["T8/85/Ford_8N.jpg/500px-Ford_8N.jpg", "Tractor", 2],
+["T7/70/VH-SUF_Taking_Off.jpg/500px-VH-SUF_Taking_Off.jpg", "Helicopter", 2],
+["Te/ea/Superman_monster_truck.jpg/500px-Superman_monster_truck.jpg", "Monster truck", 2],
+["T9/96/VW_K%C3%A4fer_Baujahr_1966.jpg/500px-VW_K%C3%A4fer_Baujahr_1966.jpg", "VW Beetle", 2],
+["T9/90/Tandem_bike_with_double_electric_batteries.jpg/500px-Tandem_bike_with_double_electric_batteries.jpg", "Tandem bike", 2],
+["T9/9e/Giraffe_Mikumi_National_Park.jpg/500px-Giraffe_Mikumi_National_Park.jpg", "Giraffe", 2],
+["T3/37/African_Bush_Elephant.jpg/500px-African_Bush_Elephant.jpg", "Elephant", 2],
+["Td/df/Forester_kangaroo_%28Macropus_giganteus_tasmaniensis%29_juvenile_hopping_Esk_Valley.jpg/500px-Forester_kangaroo_%28Macropus_giganteus_tasmaniensis%29_juvenile_hopping_Esk_Valley.jpg", "Kangaroo", 2],
+["T0/0e/Alpaca_in_Higashiyama_Zoo_-_1.jpg/500px-Alpaca_in_Higashiyama_Zoo_-_1.jpg", "Alpaca", 2],
+["T7/71/Capybaracropped.jpg/500px-Capybaracropped.jpg", "Capybara", 2]
 ];
+const imgURL=u=>"https://upload.wikimedia.org/wikipedia/commons/"+(u[0]==="T"?"thumb/":"")+u.slice(1);
 const SIZES=[["Small","fits in your hand"],["Medium","you could carry it"],["Large","bigger than you"]];
 const COLORS=["#E63946","#1D7DF2","#2BA84A","#FF7A00","#8E44EC","#FF4FA0","#10A9A4","#8B5A2B","#0B3C8C","#555555"];
 const PREFIX="blurred-party-game-v1-";
@@ -332,6 +559,7 @@ function hostIn(pid,m){
       break;
     case "rounds":if(pid==="H"&&G.phase==="lobby")G.rounds=Math.max(1,Math.min(20,G.rounds+(m.d>0?1:-1)));break;
     case "start":if(pid==="H"&&G.phase==="lobby"&&online().length>=MIN_PLAYERS)startGame();break;
+    case "reroll":if(pid==="H"&&G.phase==="card")reroll();break;
     case "go":if(pid==="H"&&G.phase==="card")startTurns();break;
     case "next":if(pid==="H"&&G.phase==="reveal"){if(G.round>=G.rounds)G.phase="podium";else newRound()}break;
     case "again":if(pid==="H"&&G.phase==="podium"){G.phase="lobby";G.players=G.players.filter(x=>x.on);G.players.forEach(x=>x.score=0);G.round=0}break;
@@ -377,6 +605,10 @@ function newRound(){
   G.imp=pick(c).id;G.lastImp=G.imp;
   G.phase="card";G.votes={};G.result=null;G.order=[];G.turn=0;
 }
+function reroll(){ // host swaps the item (bad photo / nobody knows it); same imposter
+  let pool=ITEMS.map((_,i)=>i).filter(i=>!G.used.includes(i));if(!pool.length)pool=ITEMS.map((_,i)=>i);
+  G.item=pick(pool);G.used.push(G.item);
+}
 function startTurns(){
   const o=shuffle(online().map(p=>p.id));
   if(o[0]===G.imp&&o.length>1){const j=1+Math.floor(Math.random()*(o.length-1));[o[0],o[j]]=[o[j],o[0]]} // imposter never goes first
@@ -406,8 +638,8 @@ function endVote(){
 }
 function cardFor(id){
   if(!["card","turns","vote"].includes(G.phase))return null;
-  const [e,n,s]=ITEMS[G.item];
-  return id===G.imp?{imp:1,e,s}:{e,n,s};
+  const [u,n,s]=ITEMS[G.item],img=imgURL(u);
+  return id===G.imp?{imp:1,img,s}:{img,n,s};
 }
 function broadcast(){
   if(!G)return;
@@ -415,7 +647,7 @@ function broadcast(){
   const s={code:G.code,phase:G.phase,rounds:G.rounds,round:G.round,order:G.order,turn:G.turn,
     players:G.players.map(({id,name,color,score,on})=>({id,name,color,score,on})),
     voted:Object.keys(G.votes),voteLeft:G.phase==="vote"?Math.max(0,G.voteEnd-Date.now()):0,
-    result:showRes&&G.result?{...G.result,itemE:ITEMS[G.result.item][0],itemN:ITEMS[G.result.item][1]}:null};
+    result:showRes&&G.result?{...G.result,itemImg:imgURL(ITEMS[G.result.item][0]),itemN:ITEMS[G.result.item][1]}:null};
   for(const p of G.players)if(p.on)sendTo(p.id,{t:"state",s,me:p.id,card:cardFor(p.id),myVote:G.votes[p.id]||null});
 }
 
@@ -437,6 +669,7 @@ function receive(d){
   if(d.t==="err"){if(!isHost)fail(d.m,"join");return}
   if(d.t!=="state")return;
   const prev=S;S=d.s;myId=d.me;CARD=d.card;MYVOTE=d.myVote;
+  if(CARD&&CARD.img)new Image().src=CARD.img;
   if(view!=="game"){view="game";keepAwake()}
   clearTimeout(joinTimer);
   const changed=k=>S.phase===k&&(!prev||prev.phase!==k||prev.round!==S.round);
@@ -473,13 +706,14 @@ function homeV(){return`<div class="scr">
 
 function howV(){
   const st=["One phone hosts the game. Everyone else taps <b>Join game</b> and types the code.",
-    "Everyone gets the same secret item. One player is the <b>imposter</b>: they only get a blurry picture and its size.",
+    "Everyone gets the same secret item. One player is the <b>imposter</b>: they only get a blurry photo and its size.",
     "Take turns saying <b>one word</b> about the item. Don't make it too obvious, or the imposter will work it out.",
     "Vote for who you think the imposter is. You have 30 seconds. Guess right: <b>+1 point</b>.",
     "If fewer than half the players catch the imposter, the imposter gets <b>+2 points</b>.",
     "Most points after the last round wins!"];
   return`<div class="scr"><h2 style="font-size:44px;text-align:center">How to play</h2>
   <ol class="steps">${st.map((t,i)=>`<li><b class="n">${i+1}</b><span>${t}</span></li>`).join("")}</ol>
+  <p class="hint">Photos from Wikipedia / Wikimedia Commons.</p>
   <button class="big" data-a="home">Got it</button></div>`}
 
 function hostNameV(){return`<div class="scr"><h2 style="font-size:44px;text-align:center">Host a game</h2>
@@ -512,17 +746,20 @@ function lobbyV(){
    :`<div class="wait"><span class="dots">Waiting for the host to start</span></div>`}
   <button class="link" data-a="home">Leave</button></div>`}
 
+const picHTML=(src,blur)=>`<div class="pic ${blur?"blur":""}"><img src="${esc(src)}" alt="" draggable="false" onerror="this.classList.add('broken')"></div>`;
 function cardBox(mini){
   if(!CARD)return"";
-  if(!holding)return`<div class="card closed ${mini?"mini":""}" data-hold><div class="cover">${mini?"Hold to see your card":"Hold to see<br>your card"}${mini?"":"<small>Don't let anyone peek!</small>"}</div></div>`;
+  const cover=`<div class="card closed ${mini?"mini":""}" data-hold><div class="cover">${mini?"Hold to see your card":"Hold to see<br>your card"}${mini?"":"<small>Don't let anyone peek!</small>"}</div></div>`;
+  if(!holding)return cover;
   const [sz,sd]=SIZES[CARD.s];
-  if(CARD.imp)return`<div class="card ${mini?"mini":""}" data-hold><div class="impt">You are the imposter</div>
-    <div class="emo blur">${CARD.e}</div><div class="sz"><b>Size: ${sz}</b>${sd}</div>${mini?"":`<p class="hint">Blend in and work out the item!</p>`}</div>`;
-  return`<div class="card ${mini?"mini":""}" data-hold><div class="emo">${CARD.e}</div><div class="iname">${esc(CARD.n)}</div></div>`;
+  const inner=CARD.imp
+    ?`<div class="impt">You are the imposter</div>${picHTML(CARD.img,true)}<div class="sz"><b>Size: ${sz}</b>${sd}</div><p class="hint">Blend in and work out the item!</p>`
+    :`${picHTML(CARD.img,false)}<div class="iname">${esc(CARD.n)}</div>`;
+  return cover+`<div class="reveal"><div class="card">${inner}</div></div>`; // pops up over the screen, so nothing is cut off
 }
 
 function cardV(){return`<div class="scr">${roundTag()}${cardBox(false)}
-  ${isHost?`<button class="big" data-a="go">Start round</button>`:`<div class="wait"><span class="dots">Waiting for the host to start the round</span></div>`}</div>`}
+  ${isHost?`<button class="big" data-a="go">Start round</button><button class="link" data-a="reroll">Change item</button>`:`<div class="wait"><span class="dots">Waiting for the host to start the round</span></div>`}</div>`}
 
 function turnsV(){
   const cur=pl(S.order[S.turn]),mine=S.order[S.turn]===myId;
@@ -553,7 +790,7 @@ function revealV(){
   return`<div class="scr">${roundTag()}<div class="lbl">The imposter was</div>
   <div class="impname" style="--c:${imp.color}">${esc(imp.name)}</div>
   <div class="verdict">${r.escaped?"They got away! +2":"Caught!"}</div>
-  <div class="itemline"><span>${r.itemE}</span><div>The item was<b>${esc(r.itemN)}</b></div></div>
+  <div class="itemline"><span class="th"><img src="${esc(r.itemImg)}" alt=""></span><div>The item was<b>${esc(r.itemN)}</b></div></div>
   <div class="res">${rows}</div>
   ${isHost?`<button class="big" data-a="next">${last?"See the winner":"Next round"}</button>`:`<div class="wait"><span class="dots">Waiting for the host</span></div>`}</div>`;
 }
@@ -606,6 +843,7 @@ const actions={
     if(c.length!==4)return shake("cd");if(!n)return shake("nm");store.set("name",n);startJoin(c,n)},
   rejoin:()=>startJoin(lastCode,lastName),
   qr:()=>{showQR=!showQR;render()},
+  reroll:()=>act({t:"reroll"}),
   rUp:()=>act({t:"rounds",d:1}), rDown:()=>act({t:"rounds",d:-1}),
   start:()=>act({t:"start"}), go:()=>act({t:"go"}), done:()=>act({t:"done"}),
   next:()=>act({t:"next"}), again:()=>act({t:"again"}),
