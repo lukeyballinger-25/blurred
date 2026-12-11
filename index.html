@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<title>Blurred</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFD23F;--ink:#161616;--paper:#fff;--red:#E63946}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:800 18px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,.f{font-family:"Lilita One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05}
+.scr{min-height:100svh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;
+  padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.big{display:block;width:100%;font:400 28px/1 "Lilita One",Impact,sans-serif;padding:22px 16px;border-radius:20px;border:4px solid var(--ink);
+  background:var(--ink);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;letter-spacing:.5px}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big.alt{background:var(--paper);color:var(--ink)}
+.big:disabled{opacity:.35;box-shadow:none;transform:none}
+.link{background:none;border:0;font:800 18px Nunito,sans-serif;color:var(--ink);text-decoration:underline;padding:14px;cursor:pointer;align-self:center}
+.lbl{text-align:center;font-size:18px;opacity:.75}
+.sub{text-align:center;font-size:18px;margin:0}
+.top{text-align:center;font-size:18px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 16px;align-self:center}
+input.in{width:100%;font:900 26px Nunito,sans-serif;padding:16px 18px;border-radius:18px;border:4px solid var(--ink);background:var(--paper);color:var(--ink);outline:none}
+input.in:focus{box-shadow:0 0 0 5px rgba(0,0,0,.2)}
+input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;font-size:40px;font-family:"Lilita One",sans-serif;font-weight:400}
+.field{display:flex;flex-direction:column;gap:6px}
+.field span{font-size:18px;padding-left:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+/* home */
+.logo{text-align:center;margin-bottom:18px}
+.logo h1{font-size:clamp(64px,22vw,104px);position:relative;display:inline-block}
+.logo h1::before{content:"Blurred";position:absolute;inset:0;color:var(--red);filter:blur(9px);transform:translate(6px,6px);z-index:-1}
+.logo p{margin:6px 0 0;font-size:20px}
+.blobs{height:70px;position:relative;margin:0 auto 6px;width:200px}
+.blobs i{position:absolute;border-radius:50%;filter:blur(14px);animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(14px,-6px) scale(1.15)}}
+/* how to */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;font-size:18px}
+.steps b.n{font:400 28px/1 "Lilita One",sans-serif;flex:none;width:28px;text-align:center}
+/* lobby */
+.code{font:400 clamp(64px,24vw,110px)/1 "Lilita One",sans-serif;letter-spacing:10px;text-align:center;background:var(--paper);border:4px solid var(--ink);border-radius:24px;padding:14px 0 10px}
+.plist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pill{background:var(--c);color:#fff;border-radius:99px;padding:10px 18px;font-size:20px;border:3px solid var(--ink)}
+.pill.off{opacity:.35}
+.pill small{font-size:14px;opacity:.85;margin-left:4px}
+.rounds{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:10px}
+.rounds button{width:64px;height:64px;border-radius:16px;border:0;background:var(--ink);color:#fff;font:400 40px/1 "Lilita One",sans-serif;cursor:pointer;touch-action:manipulation}
+.rounds div{text-align:center;font-size:18px}
+.rounds b{display:block;font:400 44px/1 "Lilita One",sans-serif}
+.wait{text-align:center;font-size:22px;padding:18px;border:4px dashed var(--ink);border-radius:20px}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
+<style>
+/* card */
+.card{background:var(--paper);border:5px solid var(--ink);border-radius:28px;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:24px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:none;-webkit-touch-callout:none;overflow:hidden}
+.card.mini{min-height:96px;padding:14px}
+.cover{font:400 30px/1.1 "Lilita One",sans-serif}
+.cover small{display:block;font:800 17px Nunito,sans-serif;margin-top:8px;opacity:.7}
+.card.closed{background:repeating-linear-gradient(45deg,#fff 0 18px,#f2f2f2 18px 36px)}
+.emo{font-size:150px;line-height:1.1}
+.card.mini .emo{font-size:80px}
+.emo.blur{filter:blur(20px) saturate(1.5);transform:scale(1.1)}
+.iname{font:400 44px/1.05 "Lilita One",sans-serif}
+.impt{font:400 34px/1.05 "Lilita One",sans-serif;color:#fff;background:var(--red);padding:8px 16px;border-radius:14px}
+.sz{font-size:20px}
+.sz b{display:block;font:400 30px "Lilita One",sans-serif}
+.hint{text-align:center;margin:0;font-size:17px;opacity:.75}
+/* turns */
+.turnbox{background:var(--c);color:#fff;border:5px solid var(--ink);border-radius:28px;padding:30px 18px;text-align:center}
+.turnbox .tn{font:400 clamp(44px,14vw,64px)/1.05 "Lilita One",sans-serif;overflow-wrap:anywhere}
+.turnbox .ts{font-size:22px;margin-top:6px}
+.turnbox.me{padding:44px 18px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.big.done{font-size:44px;padding:30px;background:#2BA84A;border-color:var(--ink)}
+.order{display:flex;flex-direction:column;gap:8px}
+.orow{display:flex;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-size:20px}
+.orow .d{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none;border:2px solid var(--ink)}
+.orow .s{margin-left:auto;font-size:16px;opacity:.7}
+.orow.now{outline:5px solid var(--ink);transform:scale(1.02)}
+.orow.past{opacity:.45}
+</style>
+<style>
+/* vote */
+.timer{font:400 72px/1 "Lilita One",sans-serif;text-align:center}
+.timer.low{color:var(--red)}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vbtn{background:var(--c);color:#fff;border:4px solid var(--ink);border-radius:20px;padding:26px 8px;font:400 26px/1.05 "Lilita One",sans-serif;cursor:pointer;
+  box-shadow:0 6px 0 rgba(0,0,0,.28);touch-action:manipulation;overflow-wrap:anywhere}
+.vbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.locked{background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:22px;text-align:center;font-size:22px}
+.locked b{display:block;font:400 40px/1.1 "Lilita One",sans-serif;color:var(--c)}
+/* reveal */
+.impname{font:400 clamp(52px,17vw,84px)/1 "Lilita One",sans-serif;text-align:center;color:var(--c);-webkit-text-stroke:2px var(--ink);
+  animation:pop .7s cubic-bezier(.2,1.6,.4,1) both .5s;overflow-wrap:anywhere}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.verdict{text-align:center;font:400 28px "Lilita One",sans-serif;animation:pop .5s both 1.2s}
+.itemline{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:10px;font-size:20px}
+.itemline span{font-size:56px;line-height:1}
+.itemline b{font:400 30px "Lilita One",sans-serif;display:block}
+.res{display:flex;flex-direction:column;gap:8px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
+.rrow .d{width:22px;height:22px;border-radius:50%;background:var(--c);border:2px solid var(--ink)}
+.rrow .nm{font-size:20px;line-height:1.15}
+.rrow .nm small{display:block;font-size:15px;opacity:.7}
+.rrow .g{font:400 22px "Lilita One",sans-serif;background:#2BA84A;color:#fff;border-radius:10px;padding:2px 10px}
+.rrow .g.z{background:#ccc;color:var(--ink)}
+.rrow .t{font:400 28px "Lilita One",sans-serif;min-width:36px;text-align:right}
+</style>
+<style>
+/* podium */
+.pod-title{text-align:center;font-size:56px;animation:pop .6s both 3s}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;height:330px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.slot .who{font:400 24px/1.05 "Lilita One",sans-serif;text-align:center;overflow-wrap:anywhere;animation:pop .5s both;animation-delay:var(--dn)}
+.slot .pts{font-size:16px;margin-bottom:6px;animation:pop .5s both;animation-delay:var(--dn)}
+.slot .blk{width:100%;background:var(--c);border:4px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;display:flex;justify-content:center;padding-top:8px;
+  color:#fff;font:400 44px "Lilita One",sans-serif;height:var(--h);transform-origin:bottom;animation:rise .9s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
+@keyframes rise{from{transform:scaleY(0)}}
+.slot.first .who{font-size:30px}
+.crown{font:400 20px "Lilita One",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;margin-bottom:4px;animation:pop .5s both;animation-delay:var(--dn)}
+.floor{height:10px;background:var(--ink);border-radius:4px;margin-top:-16px}
+.rest{animation:pop .5s both 3.4s}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+
+<div id="app"><div class="scr"><div class="logo"><h1>Blurred</h1><p>Loading…</p></div></div></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+// [emoji, name, size 0=small 1=medium 2=large]
+const ITEMS=[
+["🔑","Key",0],["✂️","Scissors",0],["🪥","Toothbrush",0],["🍌","Banana",0],["🍎","Apple",0],["🥚","Egg",0],["🧀","Cheese",0],["🍩","Donut",0],
+["🍦","Ice cream",0],["🥕","Carrot",0],["🍋","Lemon",0],["🍓","Strawberry",0],["🌶️","Chilli",0],["🥑","Avocado",0],["🍪","Cookie",0],["⌚","Watch",0],
+["📱","Phone",0],["🕶️","Sunglasses",0],["💍","Ring",0],["🪙","Coin",0],["🔋","Battery",0],["💡","Light bulb",0],["🧲","Magnet",0],["✏️","Pencil",0],
+["🎲","Dice",0],["🧦","Sock",0],["🧽","Sponge",0],["🐸","Frog",0],["🐝","Bee",0],["🐌","Snail",0],["🕷️","Spider",0],["🐭","Mouse",0],["🔦","Torch",0],
+["🥄","Spoon",0],["🍄","Mushroom",0],["🎈","Balloon",0],["🌭","Hot dog",0],["🍔","Burger",0],
+["🔨","Hammer",1],["🪓","Axe",1],["🎸","Guitar",1],["⚽","Soccer ball",1],["🏀","Basketball",1],["🎒","Backpack",1],["☂️","Umbrella",1],["🍉","Watermelon",1],
+["🍍","Pineapple",1],["🧯","Fire extinguisher",1],["💻","Laptop",1],["📷","Camera",1],["🎧","Headphones",1],["🥾","Boot",1],["👑","Crown",1],["🧢","Cap",1],
+["🪴","Pot plant",1],["🐈","Cat",1],["🐕","Dog",1],["🐔","Chicken",1],["🐧","Penguin",1],["🦜","Parrot",1],["🐍","Snake",1],["🍳","Frying pan",1],
+["🫖","Teapot",1],["⏰","Alarm clock",1],["🧸","Teddy bear",1],["🛹","Skateboard",1],["🎃","Pumpkin",1],["🍞","Bread",1],["🎂","Birthday cake",1],
+["🪣","Bucket",1],["🧰","Toolbox",1],["🪃","Boomerang",1],["🥁","Drum",1],["🎺","Trumpet",1],["🏆","Trophy",1],["🧹","Broom",1],["🪑","Chair",1],["🚽","Toilet",1],
+["🚗","Car",2],["🚲","Bike",2],["⛵","Sailboat",2],["🚀","Rocket",2],["✈️","Plane",2],["🚁","Helicopter",2],["🚜","Tractor",2],["🚂","Train",2],
+["🏠","House",2],["🌳","Tree",2],["🛏️","Bed",2],["🛋️","Couch",2],["🚪","Door",2],["🦒","Giraffe",2],["🐘","Elephant",2],["🦈","Shark",2],["🐄","Cow",2],
+["🐎","Horse",2],["🦘","Kangaroo",2],["🐊","Crocodile",2],["⛺","Tent",2],["🎡","Ferris wheel",2],["🏰","Castle",2],["🌋","Volcano",2],["🛁","Bathtub",2],
+["🛒","Shopping trolley",2],["🦖","T-rex",2],["🐋","Whale",2]
+];
+const SIZES=[["Small","fits in your hand"],["Medium","you could carry it"],["Large","bigger than you"]];
+const COLORS=["#E63946","#1D7DF2","#2BA84A","#FF7A00","#8E44EC","#FF4FA0","#10A9A4","#8B5A2B","#0B3C8C","#555555"];
+const PREFIX="blurred-party-game-v1-";
+const LOCAL=new URLSearchParams(location.search).has("local");
+const VOTE_MS=30000, MIN_PLAYERS=3, MAX_PLAYERS=10;
+const app=document.getElementById("app");
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const randCode=()=>Array.from({length:4},()=>pick("ABCDEFGHJKLMNPQRSTUVWXYZ")).join("");
+const store={get(k){try{return localStorage.getItem("blurred-"+k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem("blurred-"+k,v)}catch(e){}}};
+
+/* ---------- local state (every phone) ---------- */
+let view="home", errMsg="", errBack="home";
+let isHost=false, myId=null, S=null, CARD=null, MYVOTE=null, voteDeadline=0;
+let holding=false, net=null, lastH="", joinTimer=null, confettiDone=false;
+let lastCode="", lastName="";
+
+/* ---------- sound + phone extras ---------- */
+let AC=null;
+function unlock(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume()}
+function tone(f,t,d,type="triangle",v=.18){const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,n+t);g.gain.linearRampToValueAtTime(v,n+t+.02);g.gain.exponentialRampToValueAtTime(.001,n+t+d);o.connect(g).connect(AC.destination);o.start(n+t);o.stop(n+t+d+.05)}
+function sfx(k){if(!AC)return;try{({
+  turn:()=>{tone(660,0,.15);tone(880,.15,.3)},
+  card:()=>{tone(523,0,.12);tone(659,.1,.2)},
+  tick:()=>tone(1000,0,.05,"square",.05),
+  vote:()=>{tone(440,0,.2,"square",.07);tone(440,.25,.2,"square",.07)},
+  reveal:()=>{tone(196,0,.35,"sawtooth",.07);tone(294,.35,.5)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,2.6+i*.14,.35))}
+})[k]()}catch(e){}}
+const vibe=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let wake=null;
+async function keepAwake(){try{if(!wake&&navigator.wakeLock&&document.visibilityState==="visible"){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>wake=null)}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(view==="game")keepAwake()});
+
+/* ---------- networking ---------- */
+function hostNet(code,onReady,onFail,onData,onLeave){
+  if(LOCAL){ // test mode: tabs in one browser
+    const ch=new BroadcastChannel("blurred-"+code);
+    ch.onmessage=e=>{const m=e.data;if(m.to!=="host")return;m.leave?onLeave(m.from):onData(m.from,m.data)};
+    setTimeout(onReady,0);
+    return{send(pid,d){ch.postMessage({to:pid,data:d})},close(){ch.close()}};
+  }
+  const peer=new Peer(PREFIX+code),conns={};let ready=false;
+  peer.on("open",()=>{ready=true;onReady()});
+  peer.on("error",e=>{if(!ready)onFail(e.type)});
+  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+  peer.on("connection",c=>{
+    c.on("data",d=>{conns[c.peer]=c;onData(c.peer,d)});
+    c.on("close",()=>{if(conns[c.peer]===c){delete conns[c.peer];onLeave(c.peer)}});
+    c.on("error",()=>{});
+  });
+  return{send(pid,d){const c=conns[pid];if(c&&c.open)c.send(d)},close(){try{peer.destroy()}catch(e){}}};
+}
+function clientNet(code,onOpen,onData,onClose,onFail){
+  if(LOCAL){
+    const id="c"+Math.random().toString(36).slice(2,8),ch=new BroadcastChannel("blurred-"+code);
+    ch.onmessage=e=>{if(e.data.to===id)onData(e.data.data)};
+    addEventListener("pagehide",()=>ch.postMessage({to:"host",from:id,leave:1}));
+    setTimeout(onOpen,0);
+    return{send(d){ch.postMessage({to:"host",from:id,data:d})},close(){ch.postMessage({to:"host",from:id,leave:1});ch.close()}};
+  }
+  const peer=new Peer();let conn=null,opened=false,closed=false;
+  peer.on("open",()=>{
+    conn=peer.connect(PREFIX+code,{reliable:true});
+    conn.on("open",()=>{opened=true;onOpen()});
+    conn.on("data",onData);
+    conn.on("close",()=>{if(!closed)onClose()});
+    conn.on("error",()=>{});
+  });
+  peer.on("error",e=>{if(!opened)onFail(e.type==="peer-unavailable"?"No game found with that code.":"Couldn't connect. Check your internet and try again.")});
+  return{send(d){if(conn&&conn.open)conn.send(d)},close(){closed=true;try{peer.destroy()}catch(e){}}};
+}
+
+/* ---------- HOST: the game itself runs on the host's phone ---------- */
+let G=null;
+const online=()=>G.players.filter(p=>p.on);
+const findP=id=>G.players.find(p=>p.id===id);
+
+function startHost(name,tries=0){
+  isHost=true;lastName=name;view="connecting";render();
+  const code=randCode();
+  G={code,phase:"lobby",players:[],rounds:3,round:0,item:-1,imp:null,lastImp:null,order:[],turn:0,votes:{},voteEnd:0,timer:null,result:null,used:[]};
+  net=hostNet(code,
+    ()=>{G.players.push({id:"H",name,color:COLORS[0],score:0,on:true});keepAwake();broadcast()},
+    type=>{net.close();if(type==="unavailable-id"&&tries<4)startHost(name,tries+1);else fail("Couldn't create a game. Check your internet and try again.","home")},
+    hostIn,hostLeave);
+}
+function sendTo(pid,msg){if(pid==="H")receive(msg);else net.send(pid,msg)}
+
+function hostIn(pid,m){
+  if(!G||!m)return;
+  const p=findP(pid);
+  switch(m.t){
+    case "join":hostJoin(pid,m.name);break;
+    case "done":if(G.phase==="turns"&&G.order[G.turn]===pid)advance();break;
+    case "vote":
+      if(G.phase==="vote"&&p&&!G.votes[pid]&&m.to!==pid&&findP(m.to)){G.votes[pid]=m.to;if(online().every(x=>G.votes[x.id]))endVote()}
+      break;
+    case "rounds":if(pid==="H"&&G.phase==="lobby")G.rounds=Math.max(1,Math.min(20,G.rounds+(m.d>0?1:-1)));break;
+    case "start":if(pid==="H"&&G.phase==="lobby"&&online().length>=MIN_PLAYERS)startGame();break;
+    case "go":if(pid==="H"&&G.phase==="card")startTurns();break;
+    case "next":if(pid==="H"&&G.phase==="reveal"){if(G.round>=G.rounds)G.phase="podium";else newRound()}break;
+    case "again":if(pid==="H"&&G.phase==="podium"){G.phase="lobby";G.players=G.players.filter(x=>x.on);G.players.forEach(x=>x.score=0);G.round=0}break;
+  }
+  broadcast();
+}
+function hostJoin(pid,name){
+  name=String(name||"").replace(/\s+/g," ").trim().slice(0,12);
+  if(!name)return sendTo(pid,{t:"err",m:"Please type your name."});
+  const same=G.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(same){
+    if(same.on&&same.id!==pid)return sendTo(pid,{t:"err",m:"Someone already has that name. Pick another one."});
+    return reattach(same,pid);   // same name coming back after losing connection
+  }
+  if(G.phase!=="lobby")return sendTo(pid,{t:"err",m:"This game has already started. Wait for the next one."});
+  if(G.players.length>=MAX_PLAYERS)return sendTo(pid,{t:"err",m:"This game is full."});
+  const used=G.players.map(x=>x.color);
+  G.players.push({id:pid,name,color:COLORS.find(c=>!used.includes(c))||pick(COLORS),score:0,on:true});
+}
+function reattach(p,pid){
+  const old=p.id,sw=x=>x===old?pid:x;
+  p.id=pid;p.on=true;G.order=G.order.map(sw);G.imp=sw(G.imp);G.lastImp=sw(G.lastImp);
+  const v={};for(const k in G.votes)v[sw(k)]=sw(G.votes[k]);G.votes=v;
+  if(G.result){const r=G.result,rv={},rg={};r.imp=sw(r.imp);for(const k in r.votes)rv[sw(k)]=sw(r.votes[k]);for(const k in r.gains)rg[sw(k)]=r.gains[k];r.votes=rv;r.gains=rg}
+}
+function hostLeave(pid){
+  const p=findP(pid);if(!p)return;
+  if(G.phase==="lobby"){G.players=G.players.filter(x=>x!==p)}
+  else{
+    p.on=false;
+    if(G.phase==="turns"&&G.order[G.turn]===pid)advance();
+    if(G.phase==="vote"&&online().every(x=>G.votes[x.id]))endVote();
+  }
+  broadcast();
+}
+function startGame(){G.players.forEach(p=>p.score=0);G.round=0;G.used=[];G.lastImp=null;newRound()}
+function newRound(){
+  G.round++;
+  let pool=ITEMS.map((_,i)=>i).filter(i=>!G.used.includes(i));
+  if(!pool.length){G.used=[];pool=ITEMS.map((_,i)=>i)}
+  G.item=pick(pool);G.used.push(G.item);
+  let c=online().filter(p=>p.id!==G.lastImp);if(!c.length)c=online();
+  G.imp=pick(c).id;G.lastImp=G.imp;
+  G.phase="card";G.votes={};G.result=null;G.order=[];G.turn=0;
+}
+function startTurns(){
+  const o=shuffle(online().map(p=>p.id));
+  if(o[0]===G.imp&&o.length>1){const j=1+Math.floor(Math.random()*(o.length-1));[o[0],o[j]]=[o[j],o[0]]} // imposter never goes first
+  G.order=o;G.turn=0;G.phase="turns";
+}
+function advance(){
+  G.turn++;
+  while(G.turn<G.order.length&&!(findP(G.order[G.turn])||{}).on)G.turn++;
+  if(G.turn>=G.order.length)startVote();
+}
+function startVote(){
+  G.phase="vote";G.votes={};G.voteEnd=Date.now()+VOTE_MS;
+  clearTimeout(G.timer);G.timer=setTimeout(()=>{endVote();broadcast()},VOTE_MS);
+}
+function endVote(){
+  if(G.phase!=="vote")return;
+  clearTimeout(G.timer);
+  const gains={};let caught=0;
+  G.players.forEach(p=>gains[p.id]=0);
+  G.players.forEach(p=>{if(p.id!==G.imp&&G.votes[p.id]===G.imp){gains[p.id]=1;caught++}});
+  const others=G.players.filter(p=>p.id!==G.imp&&(p.on||G.votes[p.id])).length;
+  const escaped=caught*2<others;            // fewer than half caught them
+  if(escaped)gains[G.imp]=2;
+  G.players.forEach(p=>p.score+=gains[p.id]);
+  G.result={imp:G.imp,item:G.item,votes:{...G.votes},gains,caught,escaped};
+  G.phase="reveal";
+}
+function cardFor(id){
+  if(!["card","turns","vote"].includes(G.phase))return null;
+  const [e,n,s]=ITEMS[G.item];
+  return id===G.imp?{imp:1,e,s}:{e,n,s};
+}
+function broadcast(){
+  if(!G)return;
+  const showRes=G.phase==="reveal"||G.phase==="podium";
+  const s={code:G.code,phase:G.phase,rounds:G.rounds,round:G.round,order:G.order,turn:G.turn,
+    players:G.players.map(({id,name,color,score,on})=>({id,name,color,score,on})),
+    voted:Object.keys(G.votes),voteLeft:G.phase==="vote"?Math.max(0,G.voteEnd-Date.now()):0,
+    result:showRes&&G.result?{...G.result,itemE:ITEMS[G.result.item][0],itemN:ITEMS[G.result.item][1]}:null};
+  for(const p of G.players)if(p.on)sendTo(p.id,{t:"state",s,me:p.id,card:cardFor(p.id),myVote:G.votes[p.id]||null});
+}
+
+/* ---------- CLIENT ---------- */
+function startJoin(code,name){
+  isHost=false;lastCode=code;lastName=name;view="connecting";render();
+  if(net)net.close();
+  net=clientNet(code,
+    ()=>net.send({t:"join",name}),
+    receive,
+    ()=>{if(view==="game")fail("Lost connection to the game.","rejoin")},
+    msg=>fail(msg,"join"));
+  clearTimeout(joinTimer);
+  joinTimer=setTimeout(()=>{if(view==="connecting")fail("No game found with that code.","join")},LOCAL?3000:15000);
+}
+function act(m){if(isHost)hostIn("H",m);else if(net)net.send(m)}
+
+function receive(d){
+  if(d.t==="err"){if(!isHost)fail(d.m,"join");return}
+  if(d.t!=="state")return;
+  const prev=S;S=d.s;myId=d.me;CARD=d.card;MYVOTE=d.myVote;
+  if(view!=="game"){view="game";keepAwake()}
+  clearTimeout(joinTimer);
+  const changed=k=>S.phase===k&&(!prev||prev.phase!==k||prev.round!==S.round);
+  const mine=s=>s&&s.phase==="turns"&&s.order[s.turn]===myId;
+  if(changed("card")){holding=false;sfx("card")}
+  if(mine(S)&&!mine(prev)){sfx("turn");vibe([200,100,200])}
+  if(changed("vote")){voteDeadline=Date.now()+S.voteLeft;sfx("vote");vibe(150)}
+  if(changed("reveal"))sfx("reveal");
+  if(changed("podium")){confettiDone=false;sfx("win")}
+  render();
+}
+function fail(msg,back){
+  errMsg=msg;errBack=back;view="error";clearTimeout(joinTimer);
+  if(net&&back!=="rejoin"){net.close();net=null}
+  render();
+}
+function goHome(){
+  if(net){net.close();net=null}
+  if(G)clearTimeout(G.timer);
+  G=null;S=null;isHost=false;view="home";render();
+}
+
+/* ---------- screens ---------- */
+const meP=()=>S.players.find(p=>p.id===myId)||{};
+const pl=id=>S.players.find(p=>p.id===id)||{name:"?",color:"#999"};
+const roundTag=()=>`<div class="top">Round ${S.round} of ${S.rounds}</div>`;
+
+function homeV(){return`<div class="scr">
+  <div class="logo"><div class="blobs"><i style="background:#E63946;width:70px;height:70px;left:20px;top:0"></i><i style="background:#1D7DF2;width:60px;height:60px;left:80px;top:10px;animation-delay:-2s"></i><i style="background:#2BA84A;width:56px;height:56px;left:130px;top:4px;animation-delay:-4s"></i></div>
+  <h1>Blurred</h1><p>Find the imposter. Don't get caught.</p></div>
+  <button class="big" data-a="goJoin">Join game</button>
+  <button class="big alt" data-a="goHost">Host game</button>
+  <button class="big alt" data-a="howto">How to play</button></div>`}
+
+function howV(){
+  const st=["One phone hosts the game. Everyone else taps <b>Join game</b> and types the code.",
+    "Everyone gets the same secret item. One player is the <b>imposter</b>: they only get a blurry picture and its size.",
+    "Take turns saying <b>one word</b> about the item. Don't make it too obvious, or the imposter will work it out.",
+    "Vote for who you think the imposter is. You have 30 seconds. Guess right: <b>+1 point</b>.",
+    "If fewer than half the players catch the imposter, the imposter gets <b>+2 points</b>.",
+    "Most points after the last round wins!"];
+  return`<div class="scr"><h2 style="font-size:44px;text-align:center">How to play</h2>
+  <ol class="steps">${st.map((t,i)=>`<li><b class="n">${i+1}</b><span>${t}</span></li>`).join("")}</ol>
+  <button class="big" data-a="home">Got it</button></div>`}
+
+function hostNameV(){return`<div class="scr"><h2 style="font-size:44px;text-align:center">Host a game</h2>
+  <label class="field"><span>Your name</span><input class="in" id="nm" maxlength="12" autocomplete="off" value="${esc(store.get("name"))}" placeholder="Name"></label>
+  <button class="big" data-a="create">Create game</button>
+  <button class="link" data-a="home">Back</button></div>`}
+
+function joinV(){return`<div class="scr"><h2 style="font-size:44px;text-align:center">Join a game</h2>
+  <label class="field"><span>Game code</span><input class="in code-in" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(lastCode)}" placeholder="ABCD"></label>
+  <label class="field"><span>Your name</span><input class="in" id="nm" maxlength="12" autocomplete="off" value="${esc(lastName||store.get("name"))}" placeholder="Name"></label>
+  <button class="big" data-a="join">Join</button>
+  <button class="link" data-a="home">Back</button></div>`}
+
+function msgV(title,body,btns){return`<div class="scr"><h2 style="font-size:40px;text-align:center">${title}</h2>${body?`<p class="sub">${body}</p>`:""}${btns||""}</div>`}
+
+function lobbyV(){
+  const n=S.players.filter(p=>p.on).length;
+  return`<div class="scr">
+  <div class="lbl">Game code</div><div class="code">${esc(S.code)}</div>
+  <p class="sub">Tap <b>Join game</b> and type this code</p>
+  <div class="lbl">${n} player${n===1?"":"s"}</div>
+  <div class="plist">${S.players.map(p=>`<span class="pill" style="--c:${p.color}">${esc(p.name)}${p.id===myId?"<small>(you)</small>":""}</span>`).join("")}</div>
+  ${isHost?`<div class="rounds"><button data-a="rDown" aria-label="Fewer rounds">−</button><div><b>${S.rounds}</b>round${S.rounds===1?"":"s"}</div><button data-a="rUp" aria-label="More rounds">+</button></div>
+    <button class="big" data-a="start" ${n<MIN_PLAYERS?"disabled":""}>Start game</button>
+    ${n<MIN_PLAYERS?`<p class="hint">Need at least ${MIN_PLAYERS} players</p>`:""}`
+   :`<div class="wait"><span class="dots">Waiting for the host to start</span></div>`}
+  <button class="link" data-a="home">Leave</button></div>`}
+
+function cardBox(mini){
+  if(!CARD)return"";
+  if(!holding)return`<div class="card closed ${mini?"mini":""}" data-hold><div class="cover">${mini?"Hold to see your card":"Hold to see<br>your card"}${mini?"":"<small>Don't let anyone peek!</small>"}</div></div>`;
+  const [sz,sd]=SIZES[CARD.s];
+  if(CARD.imp)return`<div class="card ${mini?"mini":""}" data-hold><div class="impt">You are the imposter</div>
+    <div class="emo blur">${CARD.e}</div><div class="sz"><b>Size: ${sz}</b>${sd}</div>${mini?"":`<p class="hint">Blend in and work out the item!</p>`}</div>`;
+  return`<div class="card ${mini?"mini":""}" data-hold><div class="emo">${CARD.e}</div><div class="iname">${esc(CARD.n)}</div></div>`;
+}
+
+function cardV(){return`<div class="scr">${roundTag()}${cardBox(false)}
+  ${isHost?`<button class="big" data-a="go">Start round</button>`:`<div class="wait"><span class="dots">Waiting for the host to start the round</span></div>`}</div>`}
+
+function turnsV(){
+  const cur=pl(S.order[S.turn]),mine=S.order[S.turn]===myId;
+  const top=mine?`<div class="turnbox me" style="--c:${cur.color}"><div class="tn">Your turn!</div><div class="ts">Say ONE word about the item</div></div>
+      <button class="big done" data-a="done">Done</button>`
+    :`<div class="turnbox" style="--c:${cur.color}"><div class="tn">${esc(cur.name)}</div><div class="ts">is saying a word. Listen!</div></div>`;
+  const rows=S.order.map((id,i)=>{const p=pl(id),c=i<S.turn?"past":i===S.turn?"now":"";
+    return`<div class="orow ${c}" style="--c:${p.color}"><span class="d"></span>${esc(p.name)}${id===myId?" (you)":""}<span class="s">${i<S.turn?"done":i===S.turn?"now":""}</span></div>`}).join("");
+  return`<div class="scr">${roundTag()}${top}<div class="order">${rows}</div>${cardBox(true)}</div>`;
+}
+
+function voteV(){
+  const on=S.players.filter(p=>p.on),left=Math.max(0,Math.ceil((voteDeadline-Date.now())/1000));
+  const body=MYVOTE?`<div class="locked" style="--c:${pl(MYVOTE).color}">You voted for<b>${esc(pl(MYVOTE).name)}</b></div>`
+    :`<div class="vgrid">${on.filter(p=>p.id!==myId).map(p=>`<button class="vbtn" style="--c:${p.color}" data-a="vote" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div>`;
+  return`<div class="scr">${roundTag()}<h2 style="font-size:40px;text-align:center">Who is the imposter?</h2>
+  <div class="timer ${left<=10?"low":""}" id="timer">${left}</div>${body}
+  <p class="sub">${S.voted.length} of ${on.length} voted</p></div>`;
+}
+
+function revealV(){
+  const r=S.result,imp=pl(r.imp),last=S.round>=S.rounds;
+  const rows=S.players.slice().sort((a,b)=>b.score-a.score).map(p=>{
+    const v=r.votes[p.id],g=r.gains[p.id]||0;
+    const what=p.id===r.imp?(r.escaped?"imposter, got away":"imposter, caught"):v?`voted ${esc(pl(v).name)}`:"didn't vote";
+    return`<div class="rrow" style="--c:${p.color}"><span class="d"></span><span class="nm">${esc(p.name)}${p.id===myId?" (you)":""}<small>${what}</small></span>
+      <span class="g ${g?"":"z"}">+${g}</span><span class="t">${p.score}</span></div>`}).join("");
+  return`<div class="scr">${roundTag()}<div class="lbl">The imposter was</div>
+  <div class="impname" style="--c:${imp.color}">${esc(imp.name)}</div>
+  <div class="verdict">${r.escaped?"They got away! +2":"Caught!"}</div>
+  <div class="itemline"><span>${r.itemE}</span><div>The item was<b>${esc(r.itemN)}</b></div></div>
+  <div class="res">${rows}</div>
+  ${isHost?`<button class="big" data-a="next">${last?"See the winner":"Next round"}</button>`:`<div class="wait"><span class="dots">Waiting for the host</span></div>`}</div>`;
+}
+
+function podiumV(){
+  const ps=S.players.slice().sort((a,b)=>b.score-a.score);
+  const rank=p=>1+ps.filter(x=>x.score>p.score).length;
+  // slot order on screen: 2nd, 1st, 3rd. Reveal order: 3rd, 2nd, 1st
+  const slot=(i,cls,h,d)=>{const p=ps[i];if(!p)return`<div class="slot"></div>`;const rk=rank(p);
+    return`<div class="slot ${cls}" style="--c:${p.color};--h:${h};--d:${d}s;--dn:${d+.7}s">${rk===1?`<span class="crown">WINNER</span>`:""}
+      <div class="who">${esc(p.name)}</div><div class="pts">${p.score} pt${p.score===1?"":"s"}</div><div class="blk">${rk}</div></div>`};
+  const rest=ps.slice(3).map(p=>`<div class="rrow" style="--c:${p.color}"><span class="d"></span><span class="nm">${esc(p.name)}</span><span></span><span class="t">${p.score}</span></div>`).join("");
+  return`<div class="scr"><h2 class="pod-title">Game over!</h2>
+  <div class="podium">${slot(1,"",'150px',1)}${slot(0,"first",'210px',2.1)}${slot(2,"",'100px',.2)}</div><div class="floor"></div>
+  ${rest?`<div class="res rest">${rest}</div>`:""}
+  <div class="rest" style="display:flex;flex-direction:column;gap:12px">${isHost?`<button class="big" data-a="again">Play again</button>`:""}
+  <button class="${isHost?"link":"big alt"}" data-a="home">${isHost?"End game":"Home"}</button></div></div>`;
+}
+
+function gameV(){
+  if(!S)return msgV("Connecting…");
+  return({lobby:lobbyV,card:cardV,turns:turnsV,vote:voteV,reveal:revealV,podium:podiumV})[S.phase]();
+}
+
+function render(){
+  let h;
+  if(view==="home")h=homeV();
+  else if(view==="howto")h=howV();
+  else if(view==="hostname")h=hostNameV();
+  else if(view==="join")h=joinV();
+  else if(view==="connecting")h=msgV(`<span class="dots">Connecting</span>`);
+  else if(view==="error")h=msgV("Oops!",esc(errMsg),
+    errBack==="rejoin"?`<button class="big" data-a="rejoin">Rejoin</button><button class="link" data-a="home">Home</button>`
+    :errBack==="join"?`<button class="big" data-a="goJoin">Try again</button><button class="link" data-a="home">Home</button>`
+    :`<button class="big" data-a="home">Home</button>`);
+  else h=gameV();
+  if(h===lastH)return;
+  lastH=h;app.innerHTML=h;
+  if(view==="game"&&S&&S.phase==="podium"&&!confettiDone){confettiDone=true;setTimeout(confetti,2900)}
+  const f=app.querySelector("#cd")||app.querySelector("#nm");
+  if(f&&!f.value)f.focus();
+}
+
+/* ---------- input ---------- */
+const actions={
+  home:goHome, howto:()=>{view="howto";render()},
+  goHost:()=>{view="hostname";render()}, goJoin:()=>{if(net){net.close();net=null}view="join";render()},
+  create:()=>{const n=(document.getElementById("nm").value||"").trim().slice(0,12);if(!n)return shake("nm");store.set("name",n);startHost(n)},
+  join:()=>{const c=(document.getElementById("cd").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("nm").value||"").trim().slice(0,12);
+    if(c.length!==4)return shake("cd");if(!n)return shake("nm");store.set("name",n);startJoin(c,n)},
+  rejoin:()=>startJoin(lastCode,lastName),
+  rUp:()=>act({t:"rounds",d:1}), rDown:()=>act({t:"rounds",d:-1}),
+  start:()=>act({t:"start"}), go:()=>act({t:"go"}), done:()=>act({t:"done"}),
+  next:()=>act({t:"next"}), again:()=>act({t:"again"}),
+  vote:el=>act({t:"vote",to:el.dataset.v})
+};
+function shake(id){const el=document.getElementById(id);el.focus();el.animate([{transform:"translateX(0)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"translateX(0)"}],{duration:250})}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled)return;unlock();actions[el.dataset.a]&&actions[el.dataset.a](el)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(view==="join")actions.join();else if(view==="hostname")actions.create()});
+document.addEventListener("input",e=>{if(e.target.id==="cd")e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"")});
+document.addEventListener("pointerdown",e=>{unlock();if(e.target.closest("[data-hold]")){e.preventDefault();holding=true;render()}});
+const letGo=()=>{if(holding){holding=false;render()}};
+["pointerup","pointercancel","blur"].forEach(t=>addEventListener(t,letGo));
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-hold]"))e.preventDefault()});
+
+setInterval(()=>{const t=document.getElementById("timer");if(!t)return;const left=Math.max(0,Math.ceil((voteDeadline-Date.now())/1000));
+  if(t.textContent!==String(left)){t.textContent=left;t.classList.toggle("low",left<=10);if(left<=5&&left>0)sfx("tick")}},200);
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas");c.id="confetti";document.body.appendChild(c);
+  const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;
+  const P=Array.from({length:160},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:5+Math.random()*6,col:pick(COLORS.concat("#161616"))}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t-t0<6000)requestAnimationFrame(f);else c.remove()})(t0);
+}
+
+if(!window.Peer&&!LOCAL){view="error";errMsg="Couldn't load the game. Check your internet and refresh.";errBack="home"}
+render();
+}
+</script>
+</body>
+</html>
