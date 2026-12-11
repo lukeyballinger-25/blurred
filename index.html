@@ -51,6 +51,10 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 /* lobby */
 .code{font:400 clamp(64px,24vw,110px)/1 "Lilita One",sans-serif;letter-spacing:10px;text-align:center;background:var(--paper);border:4px solid var(--ink);border-radius:24px;padding:14px 0 10px}
 .plist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.qr{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.qr svg{width:min(240px,62vw);height:auto;display:block}
+.qr b{font:400 40px/1 "Lilita One",sans-serif;letter-spacing:8px}
+.big.sm{font-size:22px;padding:14px}
 .pill{background:var(--c);color:#fff;border-radius:99px;padding:10px 18px;font-size:20px;border:3px solid var(--ink)}
 .pill.off{opacity:.35}
 .pill small{font-size:14px;opacity:.85;margin-left:4px}
@@ -139,6 +143,7 @@ input.code-in{text-align:center;text-transform:uppercase;letter-spacing:14px;fon
 <div id="app"><div class="scr"><div class="logo"><h1>Blurred</h1><p>Loading…</p></div></div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 /* ---------- data ---------- */
@@ -177,7 +182,16 @@ const store={get(k){try{return localStorage.getItem("blurred-"+k)||""}catch(e){r
 let view="home", errMsg="", errBack="home";
 let isHost=false, myId=null, S=null, CARD=null, MYVOTE=null, voteDeadline=0;
 let holding=false, net=null, lastH="", joinTimer=null, confettiDone=false;
-let lastCode="", lastName="";
+let lastCode="", lastName="", showQR=false;
+
+/* QR code: scanning opens the game with the code already filled in */
+function joinLink(code){return location.origin+location.pathname+"?join="+code+(LOCAL?"&local":"")}
+function qrSvg(text){
+  if(!window.qrcode)return"";
+  try{const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return""}
+}
+{const j=(new URLSearchParams(location.search).get("join")||"").toUpperCase().replace(/[^A-Z]/g,"");
+ if(j.length===4){lastCode=j;view="join";try{history.replaceState(null,"",location.pathname+(LOCAL?"?local":""))}catch(e){}}}
 
 /* ---------- sound + phone extras ---------- */
 let AC=null;
@@ -429,8 +443,12 @@ function msgV(title,body,btns){return`<div class="scr"><h2 style="font-size:40px
 function lobbyV(){
   const n=S.players.filter(p=>p.on).length;
   return`<div class="scr">
-  <div class="lbl">Game code</div><div class="code">${esc(S.code)}</div>
-  <p class="sub">Tap <b>Join game</b> and type this code</p>
+  ${showQR&&window.qrcode
+    ?`<div class="lbl">Scan to join</div><div class="qr">${qrSvg(joinLink(S.code))}<b>${esc(S.code)}</b></div>
+      <button class="big alt sm" data-a="qr">Hide QR code</button>`
+    :`<div class="lbl">Game code</div><div class="code">${esc(S.code)}</div>
+      <p class="sub">Tap <b>Join game</b> and type this code</p>
+      ${window.qrcode?`<button class="big alt sm" data-a="qr">Show QR code</button>`:""}`}
   <div class="lbl">${n} player${n===1?"":"s"}</div>
   <div class="plist">${S.players.map(p=>`<span class="pill" style="--c:${p.color}">${esc(p.name)}${p.id===myId?"<small>(you)</small>":""}</span>`).join("")}</div>
   ${isHost?`<div class="rounds"><button data-a="rDown" aria-label="Fewer rounds">−</button><div><b>${S.rounds}</b>round${S.rounds===1?"":"s"}</div><button data-a="rUp" aria-label="More rounds">+</button></div>
@@ -532,6 +550,7 @@ const actions={
   join:()=>{const c=(document.getElementById("cd").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("nm").value||"").trim().slice(0,12);
     if(c.length!==4)return shake("cd");if(!n)return shake("nm");store.set("name",n);startJoin(c,n)},
   rejoin:()=>startJoin(lastCode,lastName),
+  qr:()=>{showQR=!showQR;render()},
   rUp:()=>act({t:"rounds",d:1}), rDown:()=>act({t:"rounds",d:-1}),
   start:()=>act({t:"start"}), go:()=>act({t:"go"}), done:()=>act({t:"done"}),
   next:()=>act({t:"next"}), again:()=>act({t:"again"}),
