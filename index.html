@@ -612,7 +612,7 @@ function reroll(){ // host swaps the item (bad photo / nobody knows it); same im
 function startTurns(){
   const o=shuffle(online().map(p=>p.id));
   if(o[0]===G.imp&&o.length>1){const j=1+Math.floor(Math.random()*(o.length-1));[o[0],o[j]]=[o[j],o[0]]} // imposter never goes first
-  G.order=o;G.turn=0;G.phase="turns";
+  G.order=o.concat(o);G.turn=0;G.phase="turns"; // go around the table twice, same order
 }
 function advance(){
   G.turn++;
@@ -706,8 +706,8 @@ function homeV(){return`<div class="scr">
 
 function howV(){
   const st=["One phone hosts the game. Everyone else taps <b>Join game</b> and types the code.",
-    "Everyone gets the same secret item. One player is the <b>imposter</b>: they only get a blurry photo and its size.",
-    "Take turns saying <b>one word</b> about the item. Don't make it too obvious, or the imposter will work it out.",
+    "Everyone gets the same secret item. One player is the <b>imposter</b>: they only get a blurry photo.",
+    "Take turns saying <b>one word</b> about the item. Everyone goes <b>twice</b>. Don't make it too obvious, or the imposter will work it out.",
     "Vote for who you think the imposter is. You have 30 seconds. Guess right: <b>+1 point</b>.",
     "If fewer than half the players catch the imposter, the imposter gets <b>+2 points</b>.",
     "Most points after the last round wins!"];
@@ -751,9 +751,8 @@ function cardBox(mini){
   if(!CARD)return"";
   const cover=`<div class="card closed ${mini?"mini":""}" data-hold><div class="cover">${mini?"Hold to see your card":"Hold to see<br>your card"}${mini?"":"<small>Don't let anyone peek!</small>"}</div></div>`;
   if(!holding)return cover;
-  const [sz,sd]=SIZES[CARD.s];
   const inner=CARD.imp
-    ?`<div class="impt">You are the imposter</div>${picHTML(CARD.img,true)}<div class="sz"><b>Size: ${sz}</b>${sd}</div><p class="hint">Blend in and work out the item!</p>`
+    ?`<div class="impt">You are the imposter</div>${picHTML(CARD.img,true)}<p class="hint">Blend in and work out the item!</p>`
     :`${picHTML(CARD.img,false)}<div class="iname">${esc(CARD.n)}</div>`;
   return cover+`<div class="reveal"><div class="card">${inner}</div></div>`; // pops up over the screen, so nothing is cut off
 }
@@ -766,9 +765,10 @@ function turnsV(){
   const top=mine?`<div class="turnbox me" style="--c:${cur.color}"><div class="tn">Your turn!</div><div class="ts">Say ONE word about the item</div></div>
       <button class="big done" data-a="done">Done</button>`
     :`<div class="turnbox" style="--c:${cur.color}"><div class="tn">${esc(cur.name)}</div><div class="ts">is saying a word. Listen!</div></div>`;
-  const rows=S.order.map((id,i)=>{const p=pl(id),c=i<S.turn?"past":i===S.turn?"now":"";
+  const n=S.order.length/2,lap=S.turn<n?0:1,start=lap*n; // only show the current time around
+  const rows=S.order.slice(start,start+n).map((id,k)=>{const i=start+k,p=pl(id),c=i<S.turn?"past":i===S.turn?"now":"";
     return`<div class="orow ${c}" style="--c:${p.color}"><span class="d"></span>${esc(p.name)}${id===myId?" (you)":""}<span class="s">${i<S.turn?"done":i===S.turn?"now":""}</span></div>`}).join("");
-  return`<div class="scr">${roundTag()}${top}<div class="order">${rows}</div>${cardBox(true)}</div>`;
+  return`<div class="scr">${roundTag()}${top}<div class="lbl">${lap?"Second time around":"First time around"}</div><div class="order">${rows}</div>${cardBox(true)}</div>`;
 }
 
 function voteV(){
